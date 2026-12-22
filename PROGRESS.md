@@ -56,3 +56,6 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   3 of them were selected). Re-ran selection with the same seed 41 → 51 eligible,
   15 practice + 30 final. No final task had been run. The unverifiable trial is kept in
   bench/results/practice-00-unverifiable and counts toward the 50 practice trials (1 used).
+- 2026-12-22 practice-01 trial 2 (cargo-flight-dispatch): clean run, reward 0, 14 calls,
+  449s agent time, $0.0321, 89% cache. Seen: 2 tool calls with truncated JSON arguments
+  (likely output-token limit hit mid-call) → Phase 6 candidate: detect finish_reason=length.
