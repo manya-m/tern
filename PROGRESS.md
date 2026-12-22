@@ -8,7 +8,7 @@
 - 2026-12-22 BLOCKER: this OpenRouter account's settings filter out both choices
   (SiliconFlow = "provisional provider", DeepSeek = "paid model training" guardrail).
   StepFun (`stepfun/fp8`, same price as SiliconFlow) passes the filters and works.
-  Waiting for the user to pick: change account settings, or use StepFun.
+  2026-12-22 user chose StepFun. Default provider is now `stepfun/fp8`, no fallbacks.
 - Python 3.12 via uv. Runtime deps: httpx only (rich added in Phase 7).
 - All tools run through one `Exec` interface (run a shell command), so the same tool code
   works locally and inside a benchmark container.

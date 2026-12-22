@@ -8,7 +8,7 @@ from pathlib import Path
 
 DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1214"
-DEFAULT_PROVIDER = "siliconflow/fp8"
+DEFAULT_PROVIDER = "stepfun/fp8"
 TOTAL_BUDGET_USD = 45.0
 BENCH_TRIAL_MAX_USD = 0.50
 
