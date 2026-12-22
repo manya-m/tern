@@ -121,7 +121,8 @@ class LLMClient:
     async def aclose(self) -> None:
         await self._http.aclose()
 
-    def build_body(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
+    def build_body(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]],
+                   tool_choice: str | None = None) -> dict[str, Any]:
         s = self.settings
         body: dict[str, Any] = {
             "model": s.model,
@@ -133,14 +134,17 @@ class LLMClient:
         }
         if tools:
             body["tools"] = tools
+        if tool_choice:
+            body["tool_choice"] = tool_choice
         if s.provider:
             body["provider"] = {"order": [s.provider], "allow_fallbacks": False, "require_parameters": True}
         return body
 
     async def complete(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]],
                        on_text: TextCallback | None = None,
-                       on_reasoning: TextCallback | None = None) -> Completion:
-        body = self.build_body(messages, tools)
+                       on_reasoning: TextCallback | None = None,
+                       tool_choice: str | None = None) -> Completion:
+        body = self.build_body(messages, tools, tool_choice)
         for attempt in range(self.max_retries + 1):
             try:
                 return await self._stream_once(body, on_text, on_reasoning)

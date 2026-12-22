@@ -12,6 +12,8 @@ from typing import Any
 
 from .budget import Budget, BudgetExceeded, Usage, estimate_call_cost
 from .config import Settings
+from . import context
+from .context import SUMMARY_REQUEST, compacted, trim_tool_output
 from .llm import Completion, LLMClient, LLMError, ToolCall
 from .tools import Tool, ToolContext, ToolError
 
@@ -63,11 +65,20 @@ class Agent:
     run_id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
 
     def __post_init__(self) -> None:
-        self.messages: list[dict[str, Any]] = [{"role": "system", "content": self.system_prompt}]
+        self.messages: list[dict[str, Any]] = []
+        self.transcript: list[dict[str, Any]] = []  # everything, never compacted
+        self._append({"role": "system", "content": self.system_prompt})
         self.usage = Usage()
+        self.compactions = 0
+        self._n_head = 2  # system prompt + original request, always kept verbatim
+        self._tool_calls_run = 0
         self._by_name = {t.name: t for t in self.tools}
         self._schemas = [t.schema() for t in self.tools]
         self._started = time.monotonic()
+
+    def _append(self, message: dict[str, Any]) -> None:
+        self.messages.append(message)
+        self.transcript.append(message)
 
     def remaining_time(self) -> float | None:
         if self.settings.time_limit is None:
@@ -76,7 +87,7 @@ class Agent:
 
     async def run(self, task: str) -> RunResult:
         """Add a user message and work until the model stops calling tools."""
-        self.messages.append({"role": "user", "content": task})
+        self._append({"role": "user", "content": task})
         turns = 0
         final = ""
         status, error = "done", ""
@@ -102,7 +113,7 @@ class Agent:
                 status, error = "error", str(e)
                 break
             turns += 1
-            self.messages.append(completion.to_message())
+            self._append(completion.to_message())
             truncated = completion.finish_reason == "length"
             truncated_in_a_row = truncated_in_a_row + 1 if truncated else 0
             if not completion.tool_calls and not (truncated and truncated_in_a_row <= MAX_TRUNCATED_IN_A_ROW):
@@ -110,10 +121,34 @@ class Agent:
                 break
             results = await self._run_tools(completion.tool_calls)
             for call, result in zip(completion.tool_calls, results):
-                self.messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
+                self._append({"role": "tool", "tool_call_id": call.id, "content": result})
             if truncated:
-                self.messages.append({"role": "user", "content": TRUNCATED_NOTE})
+                self._append({"role": "user", "content": TRUNCATED_NOTE})
+            if completion.usage.prompt_tokens + completion.usage.completion_tokens >= self.settings.compact_at_tokens:
+                try:
+                    await self._compact()
+                except (BudgetExceeded, LLMError, asyncio.TimeoutError) as e:
+                    status, error = ("budget" if isinstance(e, BudgetExceeded) else "error"), str(e)
+                    break
         return RunResult(status, final, self.usage, turns, time.monotonic() - self._started, error)
+
+    async def _compact(self) -> None:
+        """Replace old history with a summary the model writes itself.
+
+        The summary request is appended to the current history and sent with the
+        same tools, so the whole prefix is a cache hit; tool calls are disabled.
+        """
+        start = context.recent_start(self.messages, self._n_head, context.KEEP_RECENT_CHARS)
+        if start <= self._n_head or start >= len(self.messages):
+            return  # nothing old enough to summarise, or no recent turn to keep
+        request = {"role": "user", "content": SUMMARY_REQUEST}
+        self.budget.check(self._estimate_next_call())
+        completion = await self.client.complete([*self.messages, request], self._schemas, tool_choice="none")
+        self.usage.add(completion.usage)
+        self.budget.record(self.run_id, self.settings.model, self.settings.provider, completion.usage)
+        self.messages = compacted(self.messages, self._n_head, start, completion.content.strip())
+        self.transcript += [request, completion.to_message(), {"role": "system", "content": "[history compacted]"}]
+        self.compactions += 1
 
     async def _call_model(self, remaining: float | None) -> Completion:
         coro = self.client.complete(self.messages, self._schemas,
@@ -167,6 +202,8 @@ class Agent:
                 if tool.name == "bash" and (remaining := self.remaining_time()) is not None:
                     args["timeout"] = max(1.0, min(float(args.get("timeout") or 120), remaining))
                 result = await tool.run(args, self.ctx)
+                self._tool_calls_run += 1
+                result = await trim_tool_output(result, self.ctx, tool.name, self._tool_calls_run)
         except ToolError as e:
             result = f"Error: {e}"
         except KeyError as e:

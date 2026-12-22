@@ -124,7 +124,7 @@ class TernAgent(BaseAgent):
         try:
             result = await agent.run(instruction)
         finally:
-            self._save(agent.messages, agent.usage, result, settings)
+            self._save(agent.transcript, agent.usage, result, settings, agent.compactions)
             u = agent.usage
             context.n_input_tokens = u.prompt_tokens
             context.n_cache_tokens = u.cached_tokens
@@ -139,7 +139,7 @@ class TernAgent(BaseAgent):
                 await agent.client.aclose()
 
     def _save(self, messages: list[dict[str, Any]], usage: Usage, result: RunResult | None,
-              settings: Settings) -> None:
+              settings: Settings, compactions: int) -> None:
         (self.logs_dir / "transcript.json").write_text(json.dumps(messages, indent=1))
         summary = {
             "status": result.status if result else "killed",
@@ -155,5 +155,7 @@ class TernAgent(BaseAgent):
             "completion_tokens": usage.completion_tokens,
             "cost_usd": usage.cost,
             "calls": usage.calls,
+            "cache_hit_rate": round(usage.cache_hit_rate, 4),
+            "compactions": compactions,
         }
         (self.logs_dir / "tern-summary.json").write_text(json.dumps(summary, indent=1))

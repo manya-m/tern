@@ -52,6 +52,7 @@ class Settings:
     max_cost: float | None = None  # per-run cap in USD
     time_limit: float | None = None  # per-run cap in seconds
     max_output_tokens: int = 16_000
+    compact_at_tokens: int = 150_000  # summarise old history when a call's context reaches this
     auto_approve: bool = False
 
     @classmethod
@@ -63,6 +64,7 @@ class Settings:
             provider=env.get("TERN_PROVIDER", DEFAULT_PROVIDER),
             api_key=env.get("OPENROUTER_API_KEY", ""),
             total_budget=float(env.get("TERN_TOTAL_BUDGET", TOTAL_BUDGET_USD)),
+            compact_at_tokens=int(env.get("TERN_COMPACT_AT", 150_000)),
         )
 
     @property

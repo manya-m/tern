@@ -16,7 +16,7 @@
 ## Phase status
 - [x] Phase 1 Core (2026-12-22)
 - [x] Phase 2 Benchmark connection (2026-12-22)
-- [ ] Phase 3 Caching
+- [x] Phase 3 Caching (2026-12-22)
 - [ ] Phase 4 Basic score
 - [ ] Phase 5 Reliability
 - [ ] Phase 6 Improve
@@ -66,3 +66,12 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   7/50. Total spend $0.79. Next: fix finish_reason=length handling, then Phase 3.
 - [x] Phase 2 complete.
 - 2026-12-22 Fix: finish_reason=length no longer ends the run; model is told it was cut off (max 3 in a row). 56 tests pass.
+- 2026-12-22 Phase 3 done. (1) Prefix stability: system prompt + tool definitions built once,
+  history append-only; tests assert each request starts with the previous request byte for
+  byte. Cache hit rate reported per call (CLI), per trial (tern-summary.json) and per run
+  (summary.json); practice-01 averaged 99%. (2) Tool output > 10k chars → 4k head + 4k tail,
+  full text saved to <state>/outputs/N.txt (read_file output not re-saved). (3) At 150k
+  context tokens (TERN_COMPACT_AT) the model writes a summary, sent with the same tools and
+  tool_choice=none so the prefix stays cached; history becomes system + original request +
+  summary + recent ~60k chars verbatim, cut at an assistant message. Full transcript kept.
+  Live check: StepFun accepts tool_choice=none with tools ($0.00001). 65 tests + Docker pass.

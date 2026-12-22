@@ -11,7 +11,7 @@ from typing import Any
 
 from ..exec import Exec
 
-MAX_TOOL_OUTPUT = 30_000  # characters returned to the model per call
+MAX_TOOL_OUTPUT = 2_000_000  # hard cap on raw output; the agent trims what the model sees
 WRITE_CHUNK = 60_000  # base64 bytes per command, under Linux's 128 KiB argument limit
 
 
