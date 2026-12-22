@@ -41,3 +41,7 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
 - Dataset: 66 tasks in terminal-bench@4.1.0, all images amd64-only (run under emulation on
   this arm64 Mac). With Docker at 7.7 GiB only 35 fit; user is raising Docker to 12 GiB
   (56 fit). Task lists not picked yet.
+- 2026-12-22 Docker memory raised to 12 GiB (Docker reports 11.7 GiB) at the user's request;
+  backup of the settings file at settings-store.json.bak-tern. 56 of 66 tasks eligible
+  (10 excluded: GPU, >10 CPUs or >11.7 GiB). Seed 41 → 15 practice + 30 final in
+  bench/splits.json, committed before any benchmark run.
