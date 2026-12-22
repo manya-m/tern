@@ -1,0 +1,20 @@
+{
+  "task": "ctr-optimization",
+  "split": "practice",
+  "wall_sec": 4759.6,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.22589125500000012,
+  "prompt_tokens": 17067869,
+  "cached_tokens": 16869120,
+  "completion_tokens": 618938,
+  "calls": 197,
+  "turns": 197,
+  "agent_sec": 4680.297683250159,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/practice-01/ctr-optimization/ctr-optimization__CD3iran"
+}

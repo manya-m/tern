@@ -1,0 +1,20 @@
+{
+  "task": "cargo-flight-dispatch",
+  "split": "practice",
+  "wall_sec": 504.1,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.032077689,
+  "prompt_tokens": 222839,
+  "cached_tokens": 197376,
+  "completion_tokens": 99573,
+  "calls": 14,
+  "turns": 14,
+  "agent_sec": 449.12966674985364,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/practice-01/cargo-flight-dispatch/cargo-flight-dispatch__w7pnBAc"
+}

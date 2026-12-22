@@ -15,7 +15,7 @@
 
 ## Phase status
 - [x] Phase 1 Core (2026-12-22)
-- [ ] Phase 2 Benchmark connection
+- [x] Phase 2 Benchmark connection (2026-12-22)
 - [ ] Phase 3 Caching
 - [ ] Phase 4 Basic score
 - [ ] Phase 5 Reliability
@@ -59,3 +59,9 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
 - 2026-12-22 practice-01 trial 2 (cargo-flight-dispatch): clean run, reward 0, 14 calls,
   449s agent time, $0.0321, 89% cache. Seen: 2 tool calls with truncated JSON arguments
   (likely output-token limit hit mid-call) → Phase 6 candidate: detect finish_reason=length.
+- 2026-12-22 Phase 2 practice-01 done (6 scored trials, 0 passed, $0.739, mean $0.123/task,
+  median ~$0.03, cache 99%). Endings: 3 "model said done", 2 token-limit bug (reply hit
+  max_tokens=16000 with no tool call → treated as done), 1 stopped by the $0.50 cap
+  (layout-config-recreation, $0.43, 409 calls, endless exploration). Practice trials used:
+  7/50. Total spend $0.79. Next: fix finish_reason=length handling, then Phase 3.
+- [x] Phase 2 complete.

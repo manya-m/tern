@@ -1,0 +1,24 @@
+{
+  "n_tasks": 6,
+  "passed": 0,
+  "pass_rate": 0.0,
+  "total_cost_usd": 0.739,
+  "mean_cost_usd": 0.1232,
+  "prompt_tokens": 179483876,
+  "cached_tokens": 178261504,
+  "completion_tokens": 1266418,
+  "cache_hit_rate": 0.9932,
+  "mean_wall_sec": 2168.8,
+  "statuses": {
+    "done": 5,
+    "budget": 1
+  },
+  "tasks": {
+    "cargo-flight-dispatch": false,
+    "ctr-optimization": false,
+    "formal-crypto": false,
+    "freight-dispatch-shift": false,
+    "intrastat-meldung": false,
+    "layout-config-recreation": false
+  }
+}
