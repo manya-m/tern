@@ -191,3 +191,33 @@ def test_usage_accumulates(api, settings, workdir):
     assert abs(u.cost - 0.0015) < 1e-9 and abs(u.cache_hit_rate - 0.4) < 1e-9
     lines = (spend_log().path.read_text().splitlines())
     assert len(lines) == 2 and json.loads(lines[0])["cost"] == 0.001
+
+
+def _length_reply(text: str = "thinking..."):
+    r = text_reply(text)
+    r.chunks[-2]["choices"][0]["finish_reason"] = "length"
+    return r
+
+
+def test_reply_cut_off_at_output_limit_is_not_treated_as_done(api, settings, workdir):
+    api.queue(_length_reply(), text_reply("All done."))
+    _, result = _run_task(settings, workdir)
+    assert result.status == "done" and result.final_text == "All done." and result.turns == 2
+    last = api.requests[1]["messages"][-1]
+    assert last["role"] == "user" and "cut off" in last["content"]
+
+
+def test_truncated_tool_call_gets_error_and_note(api, settings, workdir):
+    r = tool_reply(("c1", "write_file", '{"path": "a.txt", "content": "abc'))
+    r.chunks[-2]["choices"][0]["finish_reason"] = "length"
+    api.queue(r, text_reply("ok"))
+    _run_task(settings, workdir)
+    msgs = api.requests[1]["messages"]
+    assert msgs[-2]["role"] == "tool" and "not valid JSON" in msgs[-2]["content"]
+    assert msgs[-1]["role"] == "user" and "cut off" in msgs[-1]["content"]
+
+
+def test_repeated_truncation_eventually_stops(api, settings, workdir):
+    api.queue(*[_length_reply() for _ in range(6)])
+    _, result = _run_task(settings, workdir)
+    assert result.turns == 4  # 3 continuations, then give up

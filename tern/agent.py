@@ -17,6 +17,13 @@ from .tools import Tool, ToolContext, ToolError
 
 Approver = Callable[[Tool, dict[str, Any]], Awaitable[bool]]
 
+MAX_TRUNCATED_IN_A_ROW = 3
+TRUNCATED_NOTE = (
+    "Your last reply was cut off because it reached the output length limit, so it was not "
+    "a finished answer and any tool call in it may be incomplete. Continue the task. Keep each "
+    "reply short: think briefly, and write large files in several smaller pieces."
+)
+
 
 class Events:
     """Hooks for showing progress. The default does nothing."""
@@ -73,6 +80,7 @@ class Agent:
         turns = 0
         final = ""
         status, error = "done", ""
+        truncated_in_a_row = 0
         while True:
             remaining = self.remaining_time()
             if remaining is not None and remaining <= 0:
@@ -95,12 +103,16 @@ class Agent:
                 break
             turns += 1
             self.messages.append(completion.to_message())
-            if not completion.tool_calls:
+            truncated = completion.finish_reason == "length"
+            truncated_in_a_row = truncated_in_a_row + 1 if truncated else 0
+            if not completion.tool_calls and not (truncated and truncated_in_a_row <= MAX_TRUNCATED_IN_A_ROW):
                 final = completion.content
                 break
             results = await self._run_tools(completion.tool_calls)
             for call, result in zip(completion.tool_calls, results):
                 self.messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
+            if truncated:
+                self.messages.append({"role": "user", "content": TRUNCATED_NOTE})
         return RunResult(status, final, self.usage, turns, time.monotonic() - self._started, error)
 
     async def _call_model(self, remaining: float | None) -> Completion:

@@ -65,3 +65,4 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   (layout-config-recreation, $0.43, 409 calls, endless exploration). Practice trials used:
   7/50. Total spend $0.79. Next: fix finish_reason=length handling, then Phase 3.
 - [x] Phase 2 complete.
+- 2026-12-22 Fix: finish_reason=length no longer ends the run; model is told it was cut off (max 3 in a row). 56 tests pass.
