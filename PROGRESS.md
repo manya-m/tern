@@ -48,3 +48,11 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
 - 2026-12-22 practice-01 attempt 1 on cumulative-layout-shift failed before the agent started
   (Harbor: agent lacks `skills` capability; $0, no model calls). Added skill support (skills
   listed in the system prompt) and fixed summary reading run.json. Attempt discarded, rerun.
+- 2026-12-22 practice trial 1 (cumulative-layout-shift): agent finished (56 calls, 1054s,
+  $0.0523, 97% cache) but the verifier crashed: `os.pidfd_open` → ENOSYS. Cause: Docker's
+  Rosetta amd64 emulation lacks pidfd_open (native arm64 has it). QEMU emulation has it but
+  ran a CPU test 20x slower (23.6s vs 1.2s), which would break verifier timeouts, so Rosetta
+  stays. New selection rule: exclude tasks whose test folder mentions "pidfd" (7 tasks,
+  3 of them were selected). Re-ran selection with the same seed 41 → 51 eligible,
+  15 practice + 30 final. No final task had been run. The unverifiable trial is kept in
+  bench/results/practice-00-unverifiable and counts toward the 50 practice trials (1 used).

@@ -1,0 +1,18 @@
+{
+  "n_tasks": 1,
+  "passed": 0,
+  "pass_rate": 0.0,
+  "total_cost_usd": 0.0523,
+  "mean_cost_usd": 0.0523,
+  "prompt_tokens": 3557645,
+  "cached_tokens": 3446528,
+  "completion_tokens": 129301,
+  "cache_hit_rate": 0.9688,
+  "mean_wall_sec": 1287.5,
+  "statuses": {
+    "done": 1
+  },
+  "tasks": {
+    "cumulative-layout-shift": false
+  }
+}

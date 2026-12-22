@@ -2,7 +2,9 @@
 
     python -m tern.bench.select_tasks --tasks-dir ~/tern-data/tasks/terminal-bench
 
-Only reads each task's task.toml (resource needs); never its tests or solution.
+Reads each task's task.toml (resource needs). The only other check scans the
+test folder for the token "pidfd": that syscall is missing under Docker's
+Rosetta amd64 emulation, so such verifiers always crash on an Apple Silicon Mac.
 """
 
 from __future__ import annotations
@@ -32,6 +34,13 @@ def needs(task_dir: Path) -> dict[str, int]:
     return {k: max(int(e.get(k, 0) or 0) for e in envs) for k in ("gpus", "cpus", "memory_mb")}
 
 
+def uses_pidfd(task_dir: Path) -> bool:
+    for f in (task_dir / "tests").rglob("*"):
+        if f.is_file() and b"pidfd" in f.read_bytes():
+            return True
+    return False
+
+
 def exclusion_reason(n: dict[str, int], cpus: int, mem_mb: int) -> str | None:
     if n["gpus"] > 0:
         return f"needs {n['gpus']} GPU"
@@ -50,6 +59,8 @@ def main() -> None:
     eligible, excluded = [], {}
     for d in sorted(x for x in args.tasks_dir.iterdir() if (x / "task.toml").exists()):
         reason = exclusion_reason(needs(d), cpus, mem_mb)
+        if not reason and uses_pidfd(d):
+            reason = "verifier calls pidfd_open, unsupported under Rosetta amd64 emulation"
         if reason:
             excluded[d.name] = reason
         else:
@@ -64,7 +75,8 @@ def main() -> None:
         "dataset": DATASET,
         "seed": SEED,
         "docker": {"cpus": cpus, "memory_mib": mem_mb},
-        "criteria": "no GPU; CPUs and memory (agent and verifier containers) within Docker's limits",
+        "criteria": "no GPU; CPUs and memory (agent and verifier containers) within Docker's limits; "
+                    "verifier must not need pidfd_open (missing under Rosetta)",
         "n_tasks_in_dataset": len(eligible) + len(excluded),
         "n_eligible": len(eligible),
         "practice": sorted(shuffled[:n_practice]),
