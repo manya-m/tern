@@ -1,0 +1,70 @@
+"""Settings, read from environment variables and overridden by CLI flags."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
+DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1214"
+DEFAULT_PROVIDER = "siliconflow/fp8"
+TOTAL_BUDGET_USD = 45.0
+BENCH_TRIAL_MAX_USD = 0.50
+
+
+@dataclass(frozen=True)
+class Price:
+    """USD per million tokens."""
+
+    input: float
+    output: float
+    cached_input: float
+
+
+# Fallback prices, used only when the API response carries no cost.
+# Checked on the OpenRouter endpoints API on 2026-12-22.
+PRICES: dict[tuple[str, str], Price] = {
+    (DEFAULT_MODEL, "siliconflow/fp8"): Price(0.075, 0.30, 0.0015),
+    (DEFAULT_MODEL, "deepseek"): Price(0.15, 0.60, 0.003),
+    (DEFAULT_MODEL, "stepfun/fp8"): Price(0.075, 0.30, 0.0015),
+    (DEFAULT_MODEL, "pareto-inference/fp8"): Price(0.075, 0.30, 0.0015),
+    (DEFAULT_MODEL, "deepinfra/fp8"): Price(0.098, 0.294, 0.00294),
+}
+UNKNOWN_PRICE = Price(1.0, 4.0, 1.0)  # deliberately pessimistic
+
+
+def price_for(model: str, provider: str) -> Price:
+    return PRICES.get((model, provider), UNKNOWN_PRICE)
+
+
+def tern_home() -> Path:
+    return Path(os.environ.get("TERN_HOME", Path.home() / ".tern"))
+
+
+@dataclass
+class Settings:
+    base_url: str = DEFAULT_BASE_URL
+    model: str = DEFAULT_MODEL
+    provider: str = DEFAULT_PROVIDER  # empty string = let the router choose
+    api_key: str = field(default="", repr=False)
+    total_budget: float = TOTAL_BUDGET_USD
+    max_cost: float | None = None  # per-run cap in USD
+    time_limit: float | None = None  # per-run cap in seconds
+    max_output_tokens: int = 16_000
+    auto_approve: bool = False
+
+    @classmethod
+    def from_env(cls) -> Settings:
+        env = os.environ
+        return cls(
+            base_url=env.get("TERN_BASE_URL", DEFAULT_BASE_URL),
+            model=env.get("TERN_MODEL", DEFAULT_MODEL),
+            provider=env.get("TERN_PROVIDER", DEFAULT_PROVIDER),
+            api_key=env.get("OPENROUTER_API_KEY", ""),
+            total_budget=float(env.get("TERN_TOTAL_BUDGET", TOTAL_BUDGET_USD)),
+        )
+
+    @property
+    def price(self) -> Price:
+        return price_for(self.model, self.provider)

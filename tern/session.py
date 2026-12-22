@@ -1,0 +1,38 @@
+"""Wiring: build a ready-to-run Agent from settings."""
+
+from __future__ import annotations
+
+import os
+import tempfile
+
+from .agent import Agent, Approver, Events, approve_all
+from .budget import Budget, SpendLog
+from .config import Settings, tern_home
+from .exec import Exec, LocalExec
+from .llm import LLMClient
+from .prompt import build_system_prompt, gather_environment, read_project_notes
+from .tools import ToolContext, default_tools
+
+
+def spend_log() -> SpendLog:
+    return SpendLog(tern_home() / "spend.jsonl")
+
+
+async def build_agent(settings: Settings, *, cwd: str | None = None, exec: Exec | None = None,
+                      state_dir: str | None = None, events: Events | None = None,
+                      approver: Approver = approve_all) -> Agent:
+    cwd = cwd or os.getcwd()
+    exec = exec or LocalExec(cwd)
+    state_dir = state_dir or tempfile.mkdtemp(prefix="tern-")
+    ctx = ToolContext(exec=exec, cwd=cwd, state_dir=state_dir)
+    system_prompt = build_system_prompt(await gather_environment(ctx), await read_project_notes(ctx))
+    return Agent(
+        settings=settings,
+        client=LLMClient(settings),
+        ctx=ctx,
+        tools=default_tools(),
+        budget=Budget(spend_log(), settings.total_budget, settings.max_cost),
+        system_prompt=system_prompt,
+        approver=approver,
+        events=events or Events(),
+    )
