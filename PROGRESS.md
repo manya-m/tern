@@ -31,3 +31,13 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
 - 2026-12-22 Phase 1 done. 40 offline tests pass (fake SSE server). Live smoke test
   (`--provider stepfun/fp8`, fix a one-line bug): done in 5 calls, 9s, 7,740 tokens in,
   69% cached, $0.0003.
+- 2026-12-22 Phase 2 (in progress). Harbor 0.31 adapter `tern.bench.harbor_agent:TernAgent`:
+  agent loop on host, every tool call via `environment.exec` in the task container
+  (wrapped in the container's `timeout`, since Harbor's timeout leaves the process running).
+  Code-level guard refuses tool calls that mention /tests, /solution or the benchmark's
+  site/repo. Per-trial cap clamped to $0.50; practice trials capped at 50 in the runner.
+  Docker integration test (own `hello` task + fake API) passes: guard, timeout, persistent
+  cwd/env, verifier reward 1. 53 offline tests pass.
+- Dataset: 66 tasks in terminal-bench@4.1.0, all images amd64-only (run under emulation on
+  this arm64 Mac). With Docker at 7.7 GiB only 35 fit; user is raising Docker to 12 GiB
+  (56 fit). Task lists not picked yet.
