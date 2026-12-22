@@ -8,11 +8,13 @@ the host and never enters the container.
 from __future__ import annotations
 
 import json
+import shlex
 import time
 from pathlib import Path
 from typing import Any
 
 from harbor.agents.base import BaseAgent
+from harbor.agents.capabilities import AgentCapabilities
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
@@ -65,7 +67,20 @@ def _float(value: Any) -> float | None:
     return None if value in (None, "", "none") else float(value)
 
 
+async def describe_skills(exec: HarborExec, skills_dir: str) -> str | None:
+    """List the task's skills (name and description from each SKILL.md header)."""
+    q = shlex.quote(skills_dir)
+    out = (await exec.run(f"for f in {q}/*/SKILL.md; do [ -f \"$f\" ] && echo \"== $f\" "
+                          f"&& head -n 12 \"$f\"; done", 30)).output.strip()
+    if not out:
+        return None
+    return (f"# Skills\nThe task provides skill guides under {skills_dir}. Each SKILL.md explains "
+            f"how to do one kind of work; read the relevant ones in full before starting.\n{out[:6000]}")
+
+
 class TernAgent(BaseAgent):
+    capabilities = AgentCapabilities(skills=True)
+
     def __init__(self, logs_dir: Path, model_name: str | None = None, *args: Any,
                  max_cost: Any = None, time_limit: Any = None, **kwargs: Any) -> None:
         super().__init__(logs_dir, model_name, *args, **kwargs)
@@ -96,11 +111,14 @@ class TernAgent(BaseAgent):
         cwd = lines[0] if lines and lines[0].startswith("/") else "/"
         exec = HarborExec(environment, has_timeout_cmd="HAS_TIMEOUT" in lines)
 
+        instructions = BENCH_INSTRUCTIONS
+        if self.skills_dir and (skills := await describe_skills(exec, self.skills_dir)):
+            instructions += "\n\n" + skills
         self.logs_dir.mkdir(parents=True, exist_ok=True)
         agent = await build_agent(
             settings, cwd=cwd, exec=exec, state_dir=STATE_DIR, approver=approve_all,
             events=LogEvents(self.logs_dir / "tern.log"),
-            tools=guard_tools(default_tools()), extra_instructions=BENCH_INSTRUCTIONS,
+            tools=guard_tools(default_tools()), extra_instructions=instructions,
         )
         result: RunResult | None = None
         try:

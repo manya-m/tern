@@ -34,7 +34,8 @@ GRACE_SECONDS = 60  # our own stop comes this long before Harbor's agent timeout
 def practice_trials_used() -> int:
     return sum(
         1 for f in RESULTS.glob("*/*.json")
-        if f.name != "summary.json" and json.loads(f.read_text()).get("split") == "practice"
+        if f.name not in ("summary.json", "run.json")
+        and json.loads(f.read_text()).get("split") == "practice"
     )
 
 
@@ -98,7 +99,8 @@ def collect(task: str, split: str, trial_root: Path, wall: float, harbor_exit: i
 
 
 def summarize(out_dir: Path) -> dict[str, Any]:
-    rows = [json.loads(f.read_text()) for f in sorted(out_dir.glob("*.json")) if f.name != "summary.json"]
+    rows = [json.loads(f.read_text()) for f in sorted(out_dir.glob("*.json"))
+            if f.name not in ("summary.json", "run.json")]
     n = len(rows)
     passed = sum(r["passed"] for r in rows)
     cost = sum(r.get("cost_usd") or 0 for r in rows)

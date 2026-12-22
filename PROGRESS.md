@@ -45,3 +45,6 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   backup of the settings file at settings-store.json.bak-tern. 56 of 66 tasks eligible
   (10 excluded: GPU, >10 CPUs or >11.7 GiB). Seed 41 → 15 practice + 30 final in
   bench/splits.json, committed before any benchmark run.
+- 2026-12-22 practice-01 attempt 1 on cumulative-layout-shift failed before the agent started
+  (Harbor: agent lacks `skills` capability; $0, no model calls). Added skill support (skills
+  listed in the system prompt) and fixed summary reading run.json. Attempt discarded, rerun.
