@@ -20,7 +20,7 @@
 - [ ] Phase 4 Basic score
 - [x] Phase 5 Reliability (2026-12-23)
 - [ ] Phase 6 Improve
-- [ ] Phase 7 CLI
+- [x] Phase 7 CLI (2026-12-23, done before Phase 6)
 - [ ] Phase 8 Final score
 - [ ] Phase 9 Release
 
@@ -84,3 +84,11 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   (on for headless + benchmark, `finish_gate=false` agent kwarg / --no-finish-gate to disable).
   System prompt mentions the new tools. 75 offline tests + Docker test pass. tmux installed
   on this Mac via Homebrew for the tests.
+- 2026-12-23 Phase 7 done ahead of Phase 6 (Phase 6 needs practice runs, which can't share
+  Docker with the 18 h final-v0 run without risking memory pressure on the baseline).
+  Interactive CLI on rich: streamed markdown (re-rendered live), "thinking…" indicator,
+  coloured diffs for edit_file/write_file, per-turn + session footer (tokens, cache %, cost),
+  sessions saved after every turn to ~/.tern/sessions, /help /cost /model /clear /resume /exit,
+  `--resume ID`, Ctrl-C stops a turn and repairs open tool calls. Install: one command,
+  `uv tool install <path-or-git-url>` (verified into a temp tool dir; installed binary ran a
+  live prompt for $0.0002). 82 offline tests pass.

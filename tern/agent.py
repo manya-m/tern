@@ -85,6 +85,16 @@ class Agent:
         self.messages.append(message)
         self.transcript.append(message)
 
+    def close_open_tool_calls(self, reason: str) -> None:
+        """After an interruption, give every unanswered tool call a result so the history stays valid."""
+        answered = {m.get("tool_call_id") for m in self.messages if m["role"] == "tool"}
+        for m in reversed(self.messages):
+            if m["role"] == "assistant":
+                for c in m.get("tool_calls") or []:
+                    if c["id"] not in answered:
+                        self._append({"role": "tool", "tool_call_id": c["id"], "content": f"Error: {reason}"})
+                break
+
     def remaining_time(self) -> float | None:
         if self.settings.time_limit is None:
             return None

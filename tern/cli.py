@@ -87,6 +87,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                    help="headless: don't make the model re-check requirements before finishing")
     p.add_argument("-y", "--yes", action="store_true", help="approve every tool call without asking")
     p.add_argument("--cwd", help="working directory (default: current)")
+    p.add_argument("--resume", metavar="ID", help="interactive: continue a saved session")
     p.add_argument("--spend", action="store_true", help="print the total logged API spend and exit")
     return p.parse_args(argv)
 
@@ -115,26 +116,26 @@ async def run_headless(agent: Agent, task: str) -> RunResult:
         await agent.client.aclose()
 
 
-async def run_interactive(agent: Agent) -> None:
-    print("tern — type a task, or 'exit' to quit.", file=sys.stderr)
+async def interactive(settings: Settings, args: argparse.Namespace) -> int:
+    from rich.console import Console
+
+    from .repl import Repl, make_approver
+    from .ui import RichEvents
+
+    console = Console(highlight=False)
+    agent = await build_agent(settings, cwd=args.cwd, events=RichEvents(console),
+                              approver=make_approver(console, auto=args.yes))
+    agent.max_turns = args.max_turns
+    repl = Repl(agent, console)
+    if args.resume:
+        repl.resume(args.resume)
     try:
-        while True:
-            try:
-                line = (await asyncio.to_thread(input, "\n> ")).strip()
-            except EOFError:
-                break
-            if line in ("exit", "quit"):
-                break
-            if not line:
-                continue
-            result = await agent.run(line)
-            if result.status != "done":
-                print(f"[stopped: {result.status} {result.error}]", file=sys.stderr)
-            print(usage_line(agent.usage), file=sys.stderr)
+        await repl.loop()
     finally:
         await kill_background(agent.ctx)
         await close_all(agent.ctx)
         await agent.client.aclose()
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -147,14 +148,13 @@ def main(argv: list[str] | None = None) -> int:
         print("error: OPENROUTER_API_KEY is not set", file=sys.stderr)
         return 1
     headless = args.task is not None
-    approver = make_cli_approver(auto=args.yes, interactive=not headless)
 
     async def go() -> int:
+        if not headless:
+            return await interactive(settings, args)
+        approver = make_cli_approver(auto=args.yes, interactive=False)
         agent = await build_agent(settings, cwd=args.cwd, events=PlainEvents(), approver=approver)
         agent.max_turns = args.max_turns
-        if not headless:
-            await run_interactive(agent)
-            return 0
         result = await run_headless(agent, args.task)
         note = f" ({result.error})" if result.error else ""
         print(f"\n[{result.status}{note}] {result.turns} turns · {result.elapsed:.0f}s · "
