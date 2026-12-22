@@ -55,8 +55,11 @@ async def read_project_notes(ctx: ToolContext) -> str | None:
     return None
 
 
-def build_system_prompt(environment: str, notes: str | None) -> str:
-    parts = [IDENTITY, RULES, f"# Environment\n{environment}"]
+def build_system_prompt(environment: str, notes: str | None, extra: str | None = None) -> str:
+    parts = [IDENTITY, RULES]
+    if extra:
+        parts.append(extra)
+    parts.append(f"# Environment\n{environment}")
     if notes:
         parts.append(notes)
     return "\n\n".join(parts)

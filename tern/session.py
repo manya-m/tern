@@ -11,7 +11,7 @@ from .config import Settings, tern_home
 from .exec import Exec, LocalExec
 from .llm import LLMClient
 from .prompt import build_system_prompt, gather_environment, read_project_notes
-from .tools import ToolContext, default_tools
+from .tools import Tool, ToolContext, default_tools
 
 
 def spend_log() -> SpendLog:
@@ -20,17 +20,19 @@ def spend_log() -> SpendLog:
 
 async def build_agent(settings: Settings, *, cwd: str | None = None, exec: Exec | None = None,
                       state_dir: str | None = None, events: Events | None = None,
-                      approver: Approver = approve_all) -> Agent:
+                      approver: Approver = approve_all, tools: list[Tool] | None = None,
+                      extra_instructions: str | None = None) -> Agent:
     cwd = cwd or os.getcwd()
     exec = exec or LocalExec(cwd)
     state_dir = state_dir or tempfile.mkdtemp(prefix="tern-")
     ctx = ToolContext(exec=exec, cwd=cwd, state_dir=state_dir)
-    system_prompt = build_system_prompt(await gather_environment(ctx), await read_project_notes(ctx))
+    system_prompt = build_system_prompt(await gather_environment(ctx), await read_project_notes(ctx),
+                                        extra_instructions)
     return Agent(
         settings=settings,
         client=LLMClient(settings),
         ctx=ctx,
-        tools=default_tools(),
+        tools=tools if tools is not None else default_tools(),
         budget=Budget(spend_log(), settings.total_budget, settings.max_cost),
         system_prompt=system_prompt,
         approver=approver,

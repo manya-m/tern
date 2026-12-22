@@ -1,0 +1,141 @@
+"""Harbor adapter: `harbor run --agent tern.bench.harbor_agent:TernAgent ...`.
+
+The agent loop runs in the Harbor process on the host; every tool call runs
+inside the task container through `environment.exec`. The API key stays on
+the host and never enters the container.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+from typing import Any
+
+from harbor.agents.base import BaseAgent
+from harbor.environments.base import BaseEnvironment
+from harbor.models.agent.context import AgentContext
+
+from .. import __version__
+from ..agent import Events, RunResult, approve_all
+from ..config import BENCH_TRIAL_MAX_USD, Settings
+from ..llm import Completion, ToolCall
+from ..budget import Usage
+from ..session import build_agent
+from ..tools import default_tools
+from ..tools.shell import kill_background
+from .guard import guard_tools
+from .harbor_exec import HarborExec
+
+BENCH_INSTRUCTIONS = """# Benchmark mode
+You are running unattended: no human will read your messages or answer questions before you \
+finish, so never ask for confirmation; make reasonable decisions yourself. When you stop, your \
+work is checked automatically against the exact paths, file names and output formats the task \
+asks for, so follow them precisely. Do not look for the benchmark's tests, reference solutions \
+or source code; such tool calls are blocked."""
+
+STATE_DIR = "/tmp/.tern"
+
+
+class LogEvents(Events):
+    """Append a readable progress log to a file on the host."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.start = time.monotonic()
+
+    def _write(self, line: str) -> None:
+        with self.path.open("a") as f:
+            f.write(f"[{time.monotonic() - self.start:7.1f}s] {line}\n")
+
+    def tool_start(self, call: ToolCall, args: dict[str, Any] | None) -> None:
+        self._write(f"> {call.name} {json.dumps(args)[:400] if args else call.arguments[:400]}")
+
+    def tool_end(self, call: ToolCall, result: str) -> None:
+        self._write(f"< {result[:400]!r}")
+
+    def turn_end(self, completion: Completion, total: Usage) -> None:
+        if completion.content:
+            self._write(f"assistant: {completion.content[:1000]!r}")
+        self._write(f"usage: {total.prompt_tokens} in, {total.cached_tokens} cached, "
+                    f"{total.completion_tokens} out, ${total.cost:.4f}")
+
+
+def _float(value: Any) -> float | None:
+    return None if value in (None, "", "none") else float(value)
+
+
+class TernAgent(BaseAgent):
+    def __init__(self, logs_dir: Path, model_name: str | None = None, *args: Any,
+                 max_cost: Any = None, time_limit: Any = None, **kwargs: Any) -> None:
+        super().__init__(logs_dir, model_name, *args, **kwargs)
+        requested = _float(max_cost) or BENCH_TRIAL_MAX_USD
+        self.max_cost = min(requested, BENCH_TRIAL_MAX_USD)  # never above the per-trial cap
+        self.time_limit = _float(time_limit)
+
+    @staticmethod
+    def name() -> str:
+        return "tern"
+
+    def version(self) -> str:
+        return __version__
+
+    async def setup(self, environment: BaseEnvironment) -> None:
+        pass  # nothing is installed in the container
+
+    async def run(self, instruction: str, environment: BaseEnvironment, context: AgentContext) -> None:
+        settings = Settings.from_env()
+        if self.model_name:
+            settings.model = self.model_name.removeprefix("openrouter/")
+        settings.max_cost = self.max_cost
+        settings.time_limit = self.time_limit
+        settings.auto_approve = True  # only ever inside the task container
+
+        probe = await environment.exec("pwd; command -v timeout >/dev/null && echo HAS_TIMEOUT")
+        lines = (probe.stdout or "").split()
+        cwd = lines[0] if lines and lines[0].startswith("/") else "/"
+        exec = HarborExec(environment, has_timeout_cmd="HAS_TIMEOUT" in lines)
+
+        self.logs_dir.mkdir(parents=True, exist_ok=True)
+        agent = await build_agent(
+            settings, cwd=cwd, exec=exec, state_dir=STATE_DIR, approver=approve_all,
+            events=LogEvents(self.logs_dir / "tern.log"),
+            tools=guard_tools(default_tools()), extra_instructions=BENCH_INSTRUCTIONS,
+        )
+        result: RunResult | None = None
+        try:
+            result = await agent.run(instruction)
+        finally:
+            self._save(agent.messages, agent.usage, result, settings)
+            u = agent.usage
+            context.n_input_tokens = u.prompt_tokens
+            context.n_cache_tokens = u.cached_tokens
+            context.n_output_tokens = u.completion_tokens
+            context.cost_usd = u.cost
+            context.metadata = {"status": result.status if result else "killed",
+                                "turns": result.turns if result else None,
+                                "model": settings.model, "provider": settings.provider}
+            try:
+                await kill_background(agent.ctx)
+            finally:
+                await agent.client.aclose()
+
+    def _save(self, messages: list[dict[str, Any]], usage: Usage, result: RunResult | None,
+              settings: Settings) -> None:
+        (self.logs_dir / "transcript.json").write_text(json.dumps(messages, indent=1))
+        summary = {
+            "status": result.status if result else "killed",
+            "error": result.error if result else "",
+            "turns": result.turns if result else None,
+            "elapsed_sec": result.elapsed if result else None,
+            "model": settings.model,
+            "provider": settings.provider,
+            "max_cost": settings.max_cost,
+            "time_limit": settings.time_limit,
+            "prompt_tokens": usage.prompt_tokens,
+            "cached_tokens": usage.cached_tokens,
+            "completion_tokens": usage.completion_tokens,
+            "cost_usd": usage.cost,
+            "calls": usage.calls,
+        }
+        (self.logs_dir / "tern-summary.json").write_text(json.dumps(summary, indent=1))
