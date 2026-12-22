@@ -26,6 +26,7 @@ def test_adapter_runs_tools_in_container(api, tmp_path, monkeypatch):
         tool_reply(("c3", "bash", {"command": "cd /tmp && export X=7"})),
         tool_reply(("c4", "bash", {"command": "pwd; echo $X"})),
         tool_reply(("c5", "write_file", {"path": "/app/answer.txt", "content": "42"})),
+        text_reply("Done."),  # the finish gate asks for one check
         text_reply("Wrote 42 to /app/answer.txt."),
     )
     env = {**os.environ, "TERN_BASE_URL": api.url, "OPENROUTER_API_KEY": "test-key"}
@@ -46,8 +47,8 @@ def test_adapter_runs_tools_in_container(api, tmp_path, monkeypatch):
     assert "before" in tools[1] and "timed out after 2s" in tools[1]
     assert tools[3].splitlines() == ["/tmp", "7"]  # cwd and env persisted between exec calls
     summary = json.loads((trial / "agent/tern-summary.json").read_text())
-    assert summary["status"] == "done" and summary["calls"] == 6
-    assert result["agent_result"]["cost_usd"] == pytest.approx(0.0006)
+    assert summary["status"] == "done" and summary["calls"] == 7 and summary["finish_gate"]
+    assert result["agent_result"]["cost_usd"] == pytest.approx(0.0007)
     # the system prompt describes the container, not the host
     system = json.loads((trial / "agent/transcript.json").read_text())[0]["content"]
     assert "working directory: /app" in system and "Benchmark mode" in system

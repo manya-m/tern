@@ -19,8 +19,8 @@ def call(name: str, ctx, **args) -> str:
 
 def test_tool_schemas_are_stable_and_read_only_flags():
     names = [t.name for t in default_tools()]
-    assert names == ["read_file", "write_file", "edit_file", "grep", "find_files", "bash"]
-    assert {t.name for t in default_tools() if t.read_only} == {"read_file", "grep", "find_files"}
+    assert names == ["read_file", "write_file", "edit_file", "grep", "find_files", "bash", "terminal", "todo_write"]
+    assert {t.name for t in default_tools() if t.read_only} == {"read_file", "grep", "find_files", "todo_write"}
     assert default_tools()[0].schema() == default_tools()[0].schema()
 
 

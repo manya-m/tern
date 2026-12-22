@@ -15,6 +15,7 @@ from .llm import Completion, ToolCall
 from .session import build_agent, spend_log
 from .tools import Tool
 from .tools.shell import kill_background
+from .tools.terminal import close_all
 
 EXIT_CODES = {"done": 0, "error": 1, "budget": 2, "time": 3, "max_turns": 4}
 
@@ -82,6 +83,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--max-cost", type=float, help="stop this run before it spends more than this (USD)")
     p.add_argument("--time-limit", type=float, help="stop this run after this many seconds")
     p.add_argument("--max-turns", type=int, help="stop after this many model calls")
+    p.add_argument("--no-finish-gate", action="store_true",
+                   help="headless: don't make the model re-check requirements before finishing")
     p.add_argument("-y", "--yes", action="store_true", help="approve every tool call without asking")
     p.add_argument("--cwd", help="working directory (default: current)")
     p.add_argument("--spend", action="store_true", help="print the total logged API spend and exit")
@@ -99,6 +102,7 @@ def settings_from(args: argparse.Namespace) -> Settings:
     s.max_cost = args.max_cost
     s.time_limit = args.time_limit
     s.auto_approve = args.yes
+    s.finish_gate = args.task is not None and not args.no_finish_gate
     return s
 
 
@@ -107,6 +111,7 @@ async def run_headless(agent: Agent, task: str) -> RunResult:
         return await agent.run(task)
     finally:
         await kill_background(agent.ctx)
+        await close_all(agent.ctx)
         await agent.client.aclose()
 
 
@@ -128,6 +133,7 @@ async def run_interactive(agent: Agent) -> None:
             print(usage_line(agent.usage), file=sys.stderr)
     finally:
         await kill_background(agent.ctx)
+        await close_all(agent.ctx)
         await agent.client.aclose()
 
 

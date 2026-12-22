@@ -9,6 +9,7 @@ from .fake_api import default_usage, text_reply, tool_reply
 def test_headless_run(api, workdir, monkeypatch, capsys):
     monkeypatch.setenv("TERN_BASE_URL", api.url)
     api.queue(tool_reply(("c1", "write_file", {"path": "out.txt", "content": "42"})),
+              text_reply("I think I'm done."),  # the finish gate asks for one more check
               text_reply("Wrote out.txt."))
     code = main(["-p", "write 42 to out.txt", "--cwd", str(workdir), "--yes", "--max-cost", "0.5",
                  "--time-limit", "60", "--model", "x/y", "--provider", "deepseek"])
@@ -16,15 +17,16 @@ def test_headless_run(api, workdir, monkeypatch, capsys):
     assert code == 0
     assert (workdir / "out.txt").read_text() == "42"
     assert "Wrote out.txt." in out
-    assert "› write_file: out.txt" in err and "[done]" in err and "$0.0002" in err
+    assert "› write_file: out.txt" in err and "[done]" in err and "$0.0003" in err
     assert api.requests[0]["model"] == "x/y"
     assert api.requests[0]["provider"]["order"] == ["deepseek"]
+    assert "Before you finish" in api.requests[2]["messages"][-1]["content"]
 
 
 def test_headless_without_yes_refuses_writes(api, workdir, monkeypatch, capsys):
     monkeypatch.setenv("TERN_BASE_URL", api.url)
     api.queue(tool_reply(("c1", "write_file", {"path": "out.txt", "content": "42"})), text_reply("ok"))
-    assert main(["-p", "x", "--cwd", str(workdir)]) == 0
+    assert main(["-p", "x", "--cwd", str(workdir), "--no-finish-gate"]) == 0
     assert not (workdir / "out.txt").exists()
 
 
@@ -33,7 +35,7 @@ def test_model_from_env(api, workdir, monkeypatch, capsys):
     monkeypatch.setenv("TERN_MODEL", "env/model")
     monkeypatch.setenv("TERN_PROVIDER", "")
     api.queue(text_reply("ok"))
-    main(["-p", "x", "--cwd", str(workdir)])
+    main(["-p", "x", "--cwd", str(workdir), "--no-finish-gate"])
     assert api.requests[0]["model"] == "env/model" and "provider" not in api.requests[0]
 
 
@@ -41,7 +43,7 @@ def test_budget_exit_code(api, workdir, monkeypatch, capsys):
     monkeypatch.setenv("TERN_BASE_URL", api.url)
     api.queue(*[tool_reply((f"c{i}", "bash", {"command": "true"}), usage=default_usage(cost=0.02))
                 for i in range(5)])
-    assert main(["-p", "x", "--cwd", str(workdir), "--yes", "--max-cost", "0.05"]) == 2
+    assert main(["-p", "x", "--cwd", str(workdir), "--yes", "--max-cost", "0.05", "--no-finish-gate"]) == 2
 
 
 def test_missing_key(monkeypatch, capsys):

@@ -18,9 +18,11 @@ reasonable reading, state it, and carry on.
 - Use edit_file for small changes to existing files and write_file for new files. Use read_file, \
 grep and find_files rather than cat, grep or find in bash. You may call several read-only tools \
 at once.
-- The bash working directory and exported variables persist between calls. stdin is closed, so \
-never start interactive programs; pass flags such as -y instead. Start servers and other \
-long-running processes with run_in_background.
+- The bash working directory and exported variables persist between calls. bash has no stdin: \
+pass flags such as -y, and use the terminal tool for programs that need interactive input \
+(REPLs, prompts, TUIs). Start servers and other long-running processes with run_in_background.
+- For tasks with several steps or requirements, keep a todo list with todo_write and mark items \
+done only after checking them.
 - Verify your work: run the code, the tests or a quick check after every change. Never claim \
 something works without having seen it work.
 - If an approach fails twice, step back and try a different one instead of repeating it.

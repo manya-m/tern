@@ -14,6 +14,7 @@ from .budget import Budget, BudgetExceeded, Usage, estimate_call_cost
 from .config import Settings
 from . import context
 from .context import SUMMARY_REQUEST, compacted, trim_tool_output
+from .nudges import FINISH_GATE, WRAP_UP_AT, LoopDetector, wrap_up_note
 from .llm import Completion, LLMClient, LLMError, ToolCall
 from .tools import Tool, ToolContext, ToolError
 
@@ -72,6 +73,10 @@ class Agent:
         self.compactions = 0
         self._n_head = 2  # system prompt + original request, always kept verbatim
         self._tool_calls_run = 0
+        self._loops = LoopDetector()
+        self._notes: list[str] = []  # added as one user message after the next tool results
+        self.gate_fired = False
+        self.wrap_up_fired = False
         self._by_name = {t.name: t for t in self.tools}
         self._schemas = [t.schema() for t in self.tools]
         self._started = time.monotonic()
@@ -92,6 +97,7 @@ class Agent:
         final = ""
         status, error = "done", ""
         truncated_in_a_row = 0
+        gate_open = not self.settings.finish_gate  # the gate fires once per task
         while True:
             remaining = self.remaining_time()
             if remaining is not None and remaining <= 0:
@@ -117,13 +123,21 @@ class Agent:
             truncated = completion.finish_reason == "length"
             truncated_in_a_row = truncated_in_a_row + 1 if truncated else 0
             if not completion.tool_calls and not (truncated and truncated_in_a_row <= MAX_TRUNCATED_IN_A_ROW):
-                final = completion.content
-                break
+                if gate_open:
+                    final = completion.content
+                    break
+                gate_open = self.gate_fired = True
+                self._append({"role": "user", "content": FINISH_GATE})
+                continue
             results = await self._run_tools(completion.tool_calls)
             for call, result in zip(completion.tool_calls, results):
                 self._append({"role": "tool", "tool_call_id": call.id, "content": result})
             if truncated:
-                self._append({"role": "user", "content": TRUNCATED_NOTE})
+                self._notes.insert(0, TRUNCATED_NOTE)
+            self._check_wrap_up()
+            if self._notes:
+                self._append({"role": "user", "content": "\n\n".join(self._notes)})
+                self._notes.clear()
             if completion.usage.prompt_tokens + completion.usage.completion_tokens >= self.settings.compact_at_tokens:
                 try:
                     await self._compact()
@@ -131,6 +145,20 @@ class Agent:
                     status, error = ("budget" if isinstance(e, BudgetExceeded) else "error"), str(e)
                     break
         return RunResult(status, final, self.usage, turns, time.monotonic() - self._started, error)
+
+    def _check_wrap_up(self) -> None:
+        """Once per run, at 80% of the time limit or cost cap, ask the model to finish up."""
+        if self.wrap_up_fired:
+            return
+        s = self.settings
+        if s.time_limit and (left := self.remaining_time()) is not None and left <= (1 - WRAP_UP_AT) * s.time_limit:
+            used = s.time_limit - left
+            self._notes.append(wrap_up_note("time limit", f"{used / 60:.0f} min", f"{left / 60:.0f} min"))
+            self.wrap_up_fired = True
+        elif s.max_cost and self.budget.run_spent >= WRAP_UP_AT * s.max_cost:
+            self._notes.append(wrap_up_note("cost budget", f"${self.budget.run_spent:.2f}",
+                                            f"${s.max_cost - self.budget.run_spent:.2f}"))
+            self.wrap_up_fired = True
 
     async def _compact(self) -> None:
         """Replace old history with a summary the model writes itself.
@@ -210,6 +238,8 @@ class Agent:
             result = f"Error: missing required argument {e}"
         except Exception as e:  # a tool bug must never kill the run
             result = f"Error: {type(e).__name__}: {e}"
+        if note := self._loops.record(call.name, call.arguments or "", result):
+            self._notes.append(note)
         if args is None:
             self.events.tool_start(call, None)
         self.events.tool_end(call, result)

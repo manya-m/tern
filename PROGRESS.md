@@ -18,7 +18,7 @@
 - [x] Phase 2 Benchmark connection (2026-12-22)
 - [x] Phase 3 Caching (2026-12-22)
 - [ ] Phase 4 Basic score
-- [ ] Phase 5 Reliability
+- [x] Phase 5 Reliability (2026-12-23)
 - [ ] Phase 6 Improve
 - [ ] Phase 7 CLI
 - [ ] Phase 8 Final score
@@ -75,3 +75,12 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   tool_choice=none so the prefix stays cached; history becomes system + original request +
   summary + recent ~60k chars verbatim, cut at an assistant message. Full transcript kept.
   Live check: StepFun accepts tool_choice=none with tools ($0.00001). 65 tests + Docker pass.
+- 2026-12-23 Phase 5 done (built while final-v0 runs from a frozen worktree ~/tern-v0 at
+  v0-baseline, so the baseline code can't change mid-run). Added: `terminal` tool (tmux on a
+  private socket, start/send/read/close; installs tmux in the container if missing), `todo_write`
+  tool; wrap-up note once at 80% of the time limit OR the cost cap (cost is the binding limit
+  in benchmark runs: time limits are ~8 h); loop warning on the 3rd identical failing call
+  (keyed on raw arguments); finish gate: first "done" → one requirement/path/format check
+  (on for headless + benchmark, `finish_gate=false` agent kwarg / --no-finish-gate to disable).
+  System prompt mentions the new tools. 75 offline tests + Docker test pass. tmux installed
+  on this Mac via Homebrew for the tests.

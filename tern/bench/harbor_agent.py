@@ -26,6 +26,7 @@ from ..budget import Usage
 from ..session import build_agent
 from ..tools import default_tools
 from ..tools.shell import kill_background
+from ..tools.terminal import close_all
 from .guard import guard_tools
 from .harbor_exec import HarborExec
 
@@ -82,11 +83,13 @@ class TernAgent(BaseAgent):
     capabilities = AgentCapabilities(skills=True)
 
     def __init__(self, logs_dir: Path, model_name: str | None = None, *args: Any,
-                 max_cost: Any = None, time_limit: Any = None, **kwargs: Any) -> None:
+                 max_cost: Any = None, time_limit: Any = None, finish_gate: Any = True,
+                 **kwargs: Any) -> None:
         super().__init__(logs_dir, model_name, *args, **kwargs)
         requested = _float(max_cost) or BENCH_TRIAL_MAX_USD
         self.max_cost = min(requested, BENCH_TRIAL_MAX_USD)  # never above the per-trial cap
         self.time_limit = _float(time_limit)
+        self.finish_gate = str(finish_gate).lower() not in ("false", "0", "no", "off")
 
     @staticmethod
     def name() -> str:
@@ -105,6 +108,7 @@ class TernAgent(BaseAgent):
         settings.max_cost = self.max_cost
         settings.time_limit = self.time_limit
         settings.auto_approve = True  # only ever inside the task container
+        settings.finish_gate = self.finish_gate
 
         probe = await environment.exec("pwd; command -v timeout >/dev/null && echo HAS_TIMEOUT")
         lines = (probe.stdout or "").split()
@@ -135,6 +139,7 @@ class TernAgent(BaseAgent):
                                 "model": settings.model, "provider": settings.provider}
             try:
                 await kill_background(agent.ctx)
+                await close_all(agent.ctx)
             finally:
                 await agent.client.aclose()
 
@@ -157,5 +162,6 @@ class TernAgent(BaseAgent):
             "calls": usage.calls,
             "cache_hit_rate": round(usage.cache_hit_rate, 4),
             "compactions": compactions,
+            "finish_gate": settings.finish_gate,
         }
         (self.logs_dir / "tern-summary.json").write_text(json.dumps(summary, indent=1))

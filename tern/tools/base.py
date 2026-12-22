@@ -25,6 +25,8 @@ class ToolContext:
     cwd: str  # the shell's current directory, kept up to date by the bash tool
     state_dir: str  # scratch directory for shell state and job logs
     background_pids: list[int] = field(default_factory=list)
+    tmux_ready: bool = False
+    todos: list[dict[str, str]] = field(default_factory=list)
 
     def resolve(self, path: str) -> str:
         if not path:
