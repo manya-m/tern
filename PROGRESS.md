@@ -126,3 +126,4 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   OpenRouter's endpoints API (the pessimistic fallback had made any non-table SUB/VISION model
   unusable under small caps). Benchmark guard now wraps every tool, including ones added in
   build_agent. 94 offline tests + Docker test pass.
+- 2026-12-24 6A: rlm_query tool (root model writes Python against `context` in a separate worker process; llm_query/llm_query_batch to a sub-model; FINAL(); limits: steps, cost via SubBudget, 300 s per step, depth 1). Worker: whitelisted modules, reduced builtins, scrubbed env, temp cwd, escape-pattern refusal — a guard rail, not a sandbox (it runs on the host). Off by default (TERN_RLM=1). 100 offline tests pass.

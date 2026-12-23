@@ -63,7 +63,7 @@ class SubBudget(Budget):
 
 
 def child_settings(parent: Settings, cost_cap: float, time_left: float | None) -> Settings:
-    s = replace(parent, max_cost=cost_cap, time_limit=time_left, finish_gate=False, subagents=False)
+    s = replace(parent, max_cost=cost_cap, time_limit=time_left, finish_gate=False, subagents=False, rlm=False)
     if parent.sub_model and parent.sub_model != parent.model:
         s.model, s.provider = parent.sub_model, parent.sub_provider
     return s

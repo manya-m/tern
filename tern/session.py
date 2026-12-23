@@ -47,6 +47,10 @@ async def build_agent(settings: Settings, *, cwd: str | None = None, exec: Exec 
         from .subagent import make_task_tool
 
         extra.append(make_task_tool(agent))
+    if settings.rlm:
+        from .rlm import make_rlm_tool
+
+        extra.append(make_rlm_tool(agent))
     for tool in extra:
         agent.add_tool(tool)
     if tool_wrapper is not None:

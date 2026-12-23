@@ -91,6 +91,7 @@ class Settings:
     time_limit: float | None = None  # per-run cap in seconds
     max_output_tokens: int = 16_000
     subagents: bool = False  # the `task` tool
+    rlm: bool = False  # the `rlm_query` tool
     sub_model: str | None = None  # model for sub-agents; None = the main model
     sub_provider: str = ""  # provider for sub_model when it differs ("" = router chooses)
     vision_model: str | None = None  # None = the main model reads images itself
@@ -113,6 +114,7 @@ class Settings:
             finish_gate=env.get("TERN_FINISH_GATE", "") == "1",
             reasoning=env.get("TERN_REASONING") or None,
             subagents=env.get("TERN_SUBAGENTS", "") == "1",
+            rlm=env.get("TERN_RLM", "") == "1",
             sub_model=env.get("TERN_SUB_MODEL") or None,
             sub_provider=env.get("TERN_SUB_PROVIDER", ""),
             vision_model=env.get("TERN_VISION_MODEL") or None,

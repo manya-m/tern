@@ -83,12 +83,15 @@ class TernAgent(BaseAgent):
 
     def __init__(self, logs_dir: Path, model_name: str | None = None, *args: Any,
                  max_cost: Any = None, time_limit: Any = None, finish_gate: Any = True,
-                 reasoning: Any = None, **kwargs: Any) -> None:
+                 reasoning: Any = None, subagents: Any = False, rlm: Any = False,
+                 **kwargs: Any) -> None:
         super().__init__(logs_dir, model_name, *args, **kwargs)
         requested = _float(max_cost) or BENCH_TRIAL_MAX_USD
         self.max_cost = min(requested, BENCH_TRIAL_MAX_USD)  # never above the per-trial cap
         self.time_limit = _float(time_limit)
         self.finish_gate = str(finish_gate).lower() not in ("false", "0", "no", "off")
+        self.subagents = str(subagents).lower() in ("true", "1", "yes", "on")
+        self.rlm = str(rlm).lower() in ("true", "1", "yes", "on")
         self.reasoning = str(reasoning) if reasoning in ("low", "medium", "high") else None
 
     @staticmethod
@@ -109,6 +112,8 @@ class TernAgent(BaseAgent):
         settings.time_limit = self.time_limit
         settings.auto_approve = True  # only ever inside the task container
         settings.finish_gate = self.finish_gate
+        settings.subagents = self.subagents
+        settings.rlm = self.rlm
         if self.reasoning:
             settings.reasoning = self.reasoning
 
@@ -166,5 +171,7 @@ class TernAgent(BaseAgent):
             "compactions": compactions,
             "finish_gate": settings.finish_gate,
             "reasoning": settings.reasoning,
+            "subagents": settings.subagents,
+            "rlm": settings.rlm,
         }
         (self.logs_dir / "tern-summary.json").write_text(json.dumps(summary, indent=1))
