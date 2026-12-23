@@ -127,3 +127,11 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   unusable under small caps). Benchmark guard now wraps every tool, including ones added in
   build_agent. 94 offline tests + Docker test pass.
 - 2026-12-24 6A: rlm_query tool (root model writes Python against `context` in a separate worker process; llm_query/llm_query_batch to a sub-model; FINAL(); limits: steps, cost via SubBudget, 300 s per step, depth 1). Worker: whitelisted modules, reduced builtins, scrubbed env, temp cwd, escape-pattern refusal — a guard rail, not a sandbox (it runs on the host). Off by default (TERN_RLM=1). 100 offline tests pass.
+- 2026-12-24 6A RLM vs truncation (bench/results/rlm-vs-truncation.json, `python -m tern.bench.rlm_eval`):
+  synthetic log 5.2M chars ≈ 2.25M tokens (2.31 chars/token measured), > the 1M window.
+  Truncation (head+tail 2.0M chars ≈ 870k tokens): 1/5 correct, $0.0770. RLM: 5/5, $0.0014.
+  Truncation only got the fact inside its head; said the middle facts were absent; wrong argmax;
+  empty answer on the count (likely spent its output budget reasoning). Caveat: RLM solved every
+  question with code alone (calls == steps, no llm_query) — these are grep-able questions, so this
+  shows RLM beats truncation, not that it beats plain grep in the agent. First attempt failed:
+  StepFun rejected 2.4M chars (≈1.04M tokens) as input_invalid; probe calls cost $0.039.
