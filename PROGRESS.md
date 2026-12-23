@@ -92,3 +92,15 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   `--resume ID`, Ctrl-C stops a turn and repairs open tool calls. Install: one command,
   `uv tool install <path-or-git-url>` (verified into a temp tool dir; installed binary ran a
   live prompt for $0.0002). 82 offline tests pass.
+- 2026-12-23 final-v0 infra failure: Mac went to sleep (Low Power Sleep, battery) 05:45-16:54
+  local during biped-contact-dynamics; Harbor's agent timeout is wall-clock, so it fired
+  (AgentTimeoutError) after 2479 s of awake time. Record moved to
+  bench/results/final-v0-infra-failures/ ($0.1334 spent, still counted); task to be rerun
+  once the main pass ends. Rule: only tasks lost to the machine sleeping are rerun.
+  `caffeinate -dims -w <runner pid>` now keeps the Mac awake for the rest of the run.
+- 2026-12-23 final-v0 PAUSED: OpenRouter account out of prepaid credit ($10 bought, $10.15
+  used; ~$8.31 of that predates this project). tern's spend log ($1.8371) matches OpenRouter's
+  weekly usage for the key ($1.8388). cad-model hit HTTP 402 at call 483 → moved to
+  final-v0-infra-failures ($0.3659 counted). Stopped the run during coq-block-bound (no result,
+  will rerun). Counted so far: atrx-vep-crispr PASS, batched-eval-parity fail,
+  bun-sourcemap-leak fail. Waiting for the user to add credits.

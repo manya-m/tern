@@ -31,6 +31,19 @@ MAX_PRACTICE_TRIALS = 50
 GRACE_SECONDS = 60  # our own stop comes this long before Harbor's agent timeout
 
 
+def account_credit() -> float | None:
+    """Prepaid credit left on the OpenRouter account, or None if it can't be read."""
+    import httpx
+
+    try:
+        r = httpx.get("https://openrouter.ai/api/v1/credits", timeout=20,
+                      headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"})
+        d = r.json()["data"]
+        return float(d["total_credits"]) - float(d["total_usage"])
+    except Exception:
+        return None
+
+
 def practice_trials_used() -> int:
     return sum(
         1 for f in RESULTS.glob("*/*.json")
@@ -168,6 +181,11 @@ def main() -> int:
         spent = spend_log().total()
         if spent + BENCH_TRIAL_MAX_USD > total_budget:
             print(f"total budget would be exceeded (spent ${spent:.2f}); stopping", file=sys.stderr)
+            break
+        credit = account_credit()
+        if credit is not None and credit < BENCH_TRIAL_MAX_USD + 0.1:
+            print(f"OpenRouter credit is ${credit:.2f}, less than one trial's cap; stopping. "
+                  "Add credit and re-run the same command to resume.", file=sys.stderr)
             break
         print(f"[{i}/{len(tasks)}] {task} ...", flush=True)
         record = run_task(task, args.tasks_dir / task, args.name, args.split, args.ak)
