@@ -61,3 +61,28 @@ async def _pump(stream: asyncio.StreamReader | None, buf: bytearray) -> None:
     assert stream is not None
     while chunk := await stream.read(65536):
         buf.extend(chunk)
+
+
+class DockerExec:
+    """Runs each command in a running container with `docker exec` (used by self-improvement)."""
+
+    def __init__(self, container: str, workdir: str) -> None:
+        self.container = container
+        self.workdir = workdir
+
+    async def run(self, command: str, timeout: float) -> ExecResult:
+        t = max(1, int(timeout + 0.999))
+        wrapped = ["docker", "exec", "-w", self.workdir, self.container,
+                   "timeout", "-k", "5", str(t), "bash", "-c", f"exec 2>&1\n{command}"]
+        start = asyncio.get_running_loop().time()
+        result = await LocalExec().run(" ".join(_quote(a) for a in wrapped), timeout + 20)
+        elapsed = asyncio.get_running_loop().time() - start
+        if result.exit_code in (124, 137) and elapsed >= t - 1:
+            result.timed_out = True
+        return result
+
+
+def _quote(arg: str) -> str:
+    import shlex
+
+    return shlex.quote(arg)

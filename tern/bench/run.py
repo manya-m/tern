@@ -57,7 +57,8 @@ def agent_timeout(task_dir: Path) -> float:
     return float(cfg.get("agent", {}).get("timeout_sec", 3600))
 
 
-def run_task(task: str, task_dir: Path, name: str, split: str, extra_ak: list[str]) -> dict[str, Any]:
+def run_task(task: str, task_dir: Path, name: str, split: str, extra_ak: list[str],
+             agent_src: Path | None = None) -> dict[str, Any]:
     job_dir = JOBS / name
     trial_root = job_dir / task
     if trial_root.exists():  # a previous attempt was interrupted
@@ -72,9 +73,12 @@ def run_task(task: str, task_dir: Path, name: str, split: str, extra_ak: list[st
         *[x for kv in extra_ak for x in ("--ak", kv)],
         "-o", str(job_dir), "--job-name", task, "-n", "1", "-y", "-q",
     ]
+    env = dict(os.environ)
+    if agent_src is not None:  # import tern from another checkout (a self-improvement candidate)
+        env["PYTHONPATH"] = str(agent_src)
     start = time.monotonic()
     with (job_dir / f"{task}.harbor.log").open("w") as log:
-        proc = subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, env=env)
     wall = time.monotonic() - start
     return collect(task, split, trial_root, wall, proc.returncode)
 
@@ -145,6 +149,7 @@ def main() -> int:
     p.add_argument("--limit", type=int, help="run at most this many tasks from the split")
     p.add_argument("--only", help="comma-separated task names (must be in the split)")
     p.add_argument("--ak", action="append", default=[], help="extra agent kwarg key=value")
+    p.add_argument("--agent-src", type=Path, help="run the tern code in this checkout instead of this one")
     args = p.parse_args()
 
     if not os.environ.get("OPENROUTER_API_KEY"):
@@ -168,6 +173,7 @@ def main() -> int:
         s = Settings.from_env()
         meta.write_text(json.dumps({"split": args.split, "dataset": splits["dataset"], "model": s.model,
                                     "provider": s.provider, "agent_kwargs": args.ak,
+                                    "agent_src": str(args.agent_src) if args.agent_src else None,
                                     "started": time.strftime("%Y-%m-%dT%H:%M:%S")}, indent=2) + "\n")
 
     total_budget = Settings.from_env().total_budget
@@ -188,7 +194,7 @@ def main() -> int:
                   "Add credit and re-run the same command to resume.", file=sys.stderr)
             break
         print(f"[{i}/{len(tasks)}] {task} ...", flush=True)
-        record = run_task(task, args.tasks_dir / task, args.name, args.split, args.ak)
+        record = run_task(task, args.tasks_dir / task, args.name, args.split, args.ak, args.agent_src)
         result_file.write_text(json.dumps(record, indent=2) + "\n")
         print(f"    {'PASS' if record['passed'] else 'fail'} · {record['status']} · "
               f"${record.get('cost_usd') or 0:.4f} · {record['wall_sec']:.0f}s", flush=True)

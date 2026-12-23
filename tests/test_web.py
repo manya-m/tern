@@ -91,6 +91,7 @@ def test_web_tools_on_in_cli_off_in_benchmark(api, settings, workdir, monkeypatc
     from tern.cli import parse_args, settings_from
     assert settings_from(parse_args([])).web is True
     assert settings_from(parse_args(["--no-web"])).web is False
-    import inspect
-    from tern.bench import harbor_agent
-    assert "settings.web = False" in inspect.getsource(harbor_agent)
+    from pathlib import Path
+    import tern
+    agent_src = (Path(tern.__file__).parent / "bench" / "harbor_agent.py").read_text()
+    assert "settings.web = False" in agent_src

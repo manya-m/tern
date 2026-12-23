@@ -17,7 +17,9 @@ async def grep(args: dict[str, Any], ctx: ToolContext) -> str:
     glob = args.get("glob")
     flags = "-i" if args.get("ignore_case") else ""
     q, qp = shlex.quote(pattern), shlex.quote(path)
-    rg = f"rg -n --no-heading --color=never {flags} {'-g ' + shlex.quote(glob) if glob else ''} -e {q} {qp}"
+    rg_skip = " ".join(f"-g '!{d}'" for d in SKIP_DIRS)  # rg only honours .gitignore, not these
+    rg = (f"rg -n --no-heading --color=never {flags} {rg_skip} "
+          f"{'-g ' + shlex.quote(glob) if glob else ''} -e {q} {qp}")
     excludes = " ".join(f"--exclude-dir={d}" for d in SKIP_DIRS)
     include = f"--include={shlex.quote(glob)}" if glob else ""
     gnu = f"grep -rnIE {flags} {excludes} {include} -e {q} {qp}"

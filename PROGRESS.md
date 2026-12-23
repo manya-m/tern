@@ -142,3 +142,14 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   v2 — v1 now returns 410; plain-HTTP fetch fallback without a key; need approval; on in the CLI,
   --no-web to drop, never in benchmark mode). Checked live: search, scrape, plain fetch.
   107 offline tests + Docker test pass.
+- 2026-12-24 Phase 6 fix (found offline, $0): grep tool searched node_modules/.git/.venv etc. when
+  ripgrep is installed (rg only honours .gitignore; the host has no rg, so tests used the grep
+  fallback). Now passes explicit -g '!dir' excludes. Caught by running the suite in a Linux container.
+- 2026-12-24 6B harness (tern/bench/selfimprove.py): tern runs on the host, tools via DockerExec in a
+  --network none container holding only a cleaned export of tern/ + tests/ (no bench runner, task
+  selection, evals, splits, results, PROGRESS/PLAN, git history) and tern's own transcripts of scored
+  practice failures (no verifier output). Checked: no final-task name appears in the sandbox; 94
+  tests pass inside it. Patch → git worktree branch selfimprove/rN → offline tests gate → practice
+  comparison with `run.py --agent-src` (counts toward the 60-trial cap) → `decide` applies the
+  keep rule (more passes, or same passes at ≥20% lower cost). Every round logged in
+  bench/selfimprove/log.jsonl.
