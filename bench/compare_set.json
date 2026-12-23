@@ -1,0 +1,11 @@
+{
+  "seed": 41,
+  "rule": "random.Random(41).sample(practice split, 5), sorted",
+  "tasks": [
+    "formal-crypto",
+    "freight-dispatch-shift",
+    "layout-config-recreation",
+    "legacy-utility-triage",
+    "vllm-deepseek-streaming"
+  ]
+}

@@ -7,7 +7,7 @@ results, progress notes or git history) and tern's own transcripts of failed
 practice trials (no verifier output). The proposal comes back as a patch, is
 applied to a git worktree branch, and must pass the offline tests there.
 
-  uv run python -m tern.bench.selfimprove propose --round 1
+  uv run python -m tern.bench.selfimprove propose --round 1 --from phase6-ref-a,phase6-ref-b
   uv run python -m tern.bench.selfimprove decide --round 1 --current A,B --new C,D
 
 Running the practice comparisons in between uses the normal runner, with
@@ -79,10 +79,10 @@ def clean_source(dest: Path) -> None:
         shutil.copy2(ROOT / f, target)
 
 
-def failure_bundle(dest: Path) -> list[dict]:
-    """Copy tern's own files from failed practice trials. No verifier output."""
+def failure_bundle(dest: Path, sources: list[str]) -> list[dict]:
+    """Copy tern's own files from failed practice trials in these result folders. No verifier output."""
     rows = []
-    for f in sorted(RESULTS.glob("practice-*/*.json")):
+    for f in sorted(p for name in sources for p in (RESULTS / name).glob("*.json")):
         if f.name in ("run.json", "summary.json"):
             continue
         r = json.loads(f.read_text())
@@ -126,7 +126,7 @@ def log_event(event: dict) -> None:
         f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), **event}) + "\n")
 
 
-async def propose(round_no: int) -> int:
+async def propose(round_no: int, sources: list[str]) -> int:
     rdir = OUT / f"round-{round_no}"
     if rdir.exists():
         print(f"{rdir} exists; remove it to redo this round", file=sys.stderr)
@@ -141,14 +141,18 @@ async def propose(round_no: int) -> int:
     clean_source(work / "src")
     original = work / "original"
     shutil.copytree(work / "src", original)
-    rows = failure_bundle(work / "failures")
+    rows = failure_bundle(work / "failures", sources)
+    if not rows:
+        print("no scored practice failures in those result folders", file=sys.stderr)
+        return 1
     (work / "PREVIOUS.md").write_text(previous_rounds(round_no))
     container = f"tern-si-r{round_no}"
     sh("docker", "rm", "-f", container, check=False)
     sh("docker", "run", "-d", "--name", container, "--network", "none", "--memory", "4g",
        "-v", f"{work / 'src'}:/work/src", "-v", f"{work / 'failures'}:/work/failures:ro",
        "-v", f"{work / 'PREVIOUS.md'}:/work/PREVIOUS.md:ro", IMAGE, "sleep", "infinity")
-    log_event({"round": round_no, "event": "start", "failures": len(rows), "workdir": str(work)})
+    log_event({"round": round_no, "event": "start", "sources": sources, "failures": [r["folder"] for r in rows],
+               "workdir": str(work)})
     print(f"round {round_no}: container {container}, {len(rows)} failed transcripts, sandbox {work}")
 
     settings = Settings.from_env()
@@ -229,13 +233,16 @@ def main() -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("propose")
     a.add_argument("--round", type=int, required=True, choices=[1, 2])
+    a.add_argument("--from", dest="sources", required=True,
+                   help="comma-separated practice result folders whose failures to learn from "
+                        "(runs of the current code)")
     d = sub.add_parser("decide")
     d.add_argument("--round", type=int, required=True, choices=[1, 2])
     d.add_argument("--current", required=True, help="comma-separated result names for the current version")
     d.add_argument("--new", required=True, help="comma-separated result names for the candidate")
     args = p.parse_args()
     if args.cmd == "propose":
-        return asyncio.run(propose(args.round))
+        return asyncio.run(propose(args.round, args.sources.split(",")))
     return decide(args.round, args.current.split(","), args.new.split(","))
 
 
