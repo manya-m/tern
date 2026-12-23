@@ -117,3 +117,12 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   Practice-trial estimate: 7 used; Phase 6 ~10, 6A ~10, 6B up to ~25 → ~52, over the 50 cap.
 - 2026-12-24 User raised the practice-trial cap from 50 to 60 (runner enforces it).
 - 2026-12-24 6A: --reasoning low|medium|high (env TERN_REASONING, bench kwarg). Live check: StepFun accepts it but effort had no visible effect (digit-sum question: 241/189/198 reasoning tokens for low/medium/high, all correct). Default: not sent.
+- 2026-12-24 6A: `task` tool (sub-agents explore/worker/reviewer; own history, step + cost cap,
+  charged to the parent's budget via SubBudget; no nested sub-agents; short report only;
+  TERN_SUB_MODEL/TERN_SUB_PROVIDER; off by default, TERN_SUBAGENTS=1). `view_image` tool:
+  default model reads images (checked live: StepFun endpoint described a test image correctly,
+  $0.00006), so the image is appended as a user message after tool results; TERN_VISION_MODEL
+  switches to "describe with another model". Unknown model prices are now fetched from
+  OpenRouter's endpoints API (the pessimistic fallback had made any non-table SUB/VISION model
+  unusable under small caps). Benchmark guard now wraps every tool, including ones added in
+  build_agent. 94 offline tests + Docker test pass.

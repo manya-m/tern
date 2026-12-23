@@ -24,10 +24,9 @@ from ..config import BENCH_TRIAL_MAX_USD, Settings
 from ..llm import Completion, ToolCall
 from ..budget import Usage
 from ..session import build_agent
-from ..tools import default_tools
 from ..tools.shell import kill_background
 from ..tools.terminal import close_all
-from .guard import guard_tools
+from .guard import guarded
 from .harbor_exec import HarborExec
 
 BENCH_INSTRUCTIONS = """# Benchmark mode
@@ -125,7 +124,7 @@ class TernAgent(BaseAgent):
         agent = await build_agent(
             settings, cwd=cwd, exec=exec, state_dir=STATE_DIR, approver=approve_all,
             events=LogEvents(self.logs_dir / "tern.log"),
-            tools=guard_tools(default_tools()), extra_instructions=instructions,
+            extra_instructions=instructions, tool_wrapper=guarded,
         )
         result: RunResult | None = None
         try:

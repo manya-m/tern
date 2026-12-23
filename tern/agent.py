@@ -71,15 +71,27 @@ class Agent:
         self._append({"role": "system", "content": self.system_prompt})
         self.usage = Usage()
         self.compactions = 0
+        self.subagent_runs = 0
         self._n_head = 2  # system prompt + original request, always kept verbatim
         self._tool_calls_run = 0
         self._loops = LoopDetector()
-        self._notes: list[str] = []  # added as one user message after the next tool results
+        self._notes: list[str] = []
+        self._queued: list[dict[str, Any]] = []  # added as one user message after the next tool results
         self.gate_fired = False
         self.wrap_up_fired = False
         self._by_name = {t.name: t for t in self.tools}
         self._schemas = [t.schema() for t in self.tools]
         self._started = time.monotonic()
+
+    def queue_message(self, message: dict[str, Any]) -> None:
+        """Add a message (such as an image) right after the current tool results."""
+        self._queued.append(message)
+
+    def add_tool(self, tool: Tool) -> None:
+        """Register a tool before the first model call (later additions would break the cache)."""
+        self.tools.append(tool)
+        self._by_name[tool.name] = tool
+        self._schemas.append(tool.schema())
 
     def _append(self, message: dict[str, Any]) -> None:
         self.messages.append(message)
@@ -142,6 +154,9 @@ class Agent:
             results = await self._run_tools(completion.tool_calls)
             for call, result in zip(completion.tool_calls, results):
                 self._append({"role": "tool", "tool_call_id": call.id, "content": result})
+            for message in self._queued:
+                self._append(message)
+            self._queued.clear()
             if truncated:
                 self._notes.insert(0, TRUNCATED_NOTE)
             self._check_wrap_up()

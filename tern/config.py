@@ -35,8 +35,45 @@ PRICES: dict[tuple[str, str], Price] = {
 UNKNOWN_PRICE = Price(1.0, 4.0, 1.0)  # deliberately pessimistic
 
 
-def price_for(model: str, provider: str) -> Price:
-    return PRICES.get((model, provider), UNKNOWN_PRICE)
+_fetched: dict[tuple[str, str], Price] = {}
+
+
+def fetch_price(model: str, provider: str) -> Price | None:
+    """Look a price up on OpenRouter's public endpoints API (no key needed).
+
+    With no provider pinned, take the most expensive endpoint so estimates stay safe.
+    """
+    import httpx
+
+    try:
+        r = httpx.get(f"https://openrouter.ai/api/v1/models/{model}/endpoints", timeout=15)
+        endpoints = r.json()["data"]["endpoints"]
+    except Exception:
+        return None
+    prices = []
+    for e in endpoints:
+        if provider and e.get("tag") != provider:
+            continue
+        p = e.get("pricing") or {}
+        try:
+            prompt, completion = float(p["prompt"]) * 1e6, float(p["completion"]) * 1e6
+            cached = float(p.get("input_cache_read") or p["prompt"]) * 1e6
+        except (KeyError, TypeError, ValueError):
+            continue
+        prices.append(Price(prompt, completion, cached))
+    if not prices:
+        return None
+    return max(prices, key=lambda x: x.output + x.input)
+
+
+def price_for(model: str, provider: str, base_url: str = DEFAULT_BASE_URL) -> Price:
+    key = (model, provider)
+    if key in PRICES:
+        return PRICES[key]
+    if key not in _fetched and base_url.startswith("https://openrouter.ai"):
+        if (found := fetch_price(model, provider)) is not None:
+            _fetched[key] = found
+    return _fetched.get(key, UNKNOWN_PRICE)
 
 
 def tern_home() -> Path:
@@ -53,6 +90,11 @@ class Settings:
     max_cost: float | None = None  # per-run cap in USD
     time_limit: float | None = None  # per-run cap in seconds
     max_output_tokens: int = 16_000
+    subagents: bool = False  # the `task` tool
+    sub_model: str | None = None  # model for sub-agents; None = the main model
+    sub_provider: str = ""  # provider for sub_model when it differs ("" = router chooses)
+    vision_model: str | None = None  # None = the main model reads images itself
+    vision_provider: str = ""
     reasoning: str | None = None  # low | medium | high, sent as OpenRouter's reasoning.effort
     finish_gate: bool = False  # on for headless and benchmark runs
     compact_at_tokens: int = 150_000  # summarise old history when a call's context reaches this
@@ -70,8 +112,13 @@ class Settings:
             compact_at_tokens=int(env.get("TERN_COMPACT_AT", 150_000)),
             finish_gate=env.get("TERN_FINISH_GATE", "") == "1",
             reasoning=env.get("TERN_REASONING") or None,
+            subagents=env.get("TERN_SUBAGENTS", "") == "1",
+            sub_model=env.get("TERN_SUB_MODEL") or None,
+            sub_provider=env.get("TERN_SUB_PROVIDER", ""),
+            vision_model=env.get("TERN_VISION_MODEL") or None,
+            vision_provider=env.get("TERN_VISION_PROVIDER", ""),
         )
 
     @property
     def price(self) -> Price:
-        return price_for(self.model, self.provider)
+        return price_for(self.model, self.provider, self.base_url)

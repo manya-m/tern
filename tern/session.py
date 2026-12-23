@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import tempfile
+from collections.abc import Callable
 
 from .agent import Agent, Approver, Events, approve_all
 from .budget import Budget, SpendLog
@@ -21,14 +22,15 @@ def spend_log() -> SpendLog:
 async def build_agent(settings: Settings, *, cwd: str | None = None, exec: Exec | None = None,
                       state_dir: str | None = None, events: Events | None = None,
                       approver: Approver = approve_all, tools: list[Tool] | None = None,
-                      extra_instructions: str | None = None) -> Agent:
+                      extra_instructions: str | None = None,
+                      tool_wrapper: Callable[[Tool], Tool] | None = None) -> Agent:
     cwd = cwd or os.getcwd()
     exec = exec or LocalExec(cwd)
     state_dir = state_dir or tempfile.mkdtemp(prefix="tern-")
     ctx = ToolContext(exec=exec, cwd=cwd, state_dir=state_dir)
     system_prompt = build_system_prompt(await gather_environment(ctx), await read_project_notes(ctx),
                                         extra_instructions)
-    return Agent(
+    agent = Agent(
         settings=settings,
         client=LLMClient(settings),
         ctx=ctx,
@@ -38,3 +40,16 @@ async def build_agent(settings: Settings, *, cwd: str | None = None, exec: Exec 
         approver=approver,
         events=events or Events(),
     )
+    from .vision import make_view_image_tool
+
+    extra = [make_view_image_tool(agent)]
+    if settings.subagents:
+        from .subagent import make_task_tool
+
+        extra.append(make_task_tool(agent))
+    for tool in extra:
+        agent.add_tool(tool)
+    if tool_wrapper is not None:
+        agent.tools = [tool_wrapper(t) for t in agent.tools]
+        agent._by_name = {t.name: t for t in agent.tools}
+    return agent
