@@ -115,3 +115,4 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   Order: finish final-v0 → Phase 6 → 6A → 6B → Phase 7 additions → Phase 8 → 9. Code for 6A
   and the Phase 7 additions is built offline while Docker is busy.
   Practice-trial estimate: 7 used; Phase 6 ~10, 6A ~10, 6B up to ~25 → ~52, over the 50 cap.
+- 2026-12-24 User raised the practice-trial cap from 50 to 60 (runner enforces it).

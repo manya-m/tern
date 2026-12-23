@@ -27,7 +27,7 @@ SPLITS = ROOT / "bench" / "splits.json"
 RESULTS = ROOT / "bench" / "results"
 JOBS = ROOT / "jobs"
 AGENT = "tern.bench.harbor_agent:TernAgent"
-MAX_PRACTICE_TRIALS = 50
+MAX_PRACTICE_TRIALS = 60  # raised from 50 by the user on 2026-12-24 (Phases 6A/6B)
 GRACE_SECONDS = 60  # our own stop comes this long before Harbor's agent timeout
 
 
