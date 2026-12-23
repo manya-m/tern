@@ -84,12 +84,13 @@ class TernAgent(BaseAgent):
 
     def __init__(self, logs_dir: Path, model_name: str | None = None, *args: Any,
                  max_cost: Any = None, time_limit: Any = None, finish_gate: Any = True,
-                 **kwargs: Any) -> None:
+                 reasoning: Any = None, **kwargs: Any) -> None:
         super().__init__(logs_dir, model_name, *args, **kwargs)
         requested = _float(max_cost) or BENCH_TRIAL_MAX_USD
         self.max_cost = min(requested, BENCH_TRIAL_MAX_USD)  # never above the per-trial cap
         self.time_limit = _float(time_limit)
         self.finish_gate = str(finish_gate).lower() not in ("false", "0", "no", "off")
+        self.reasoning = str(reasoning) if reasoning in ("low", "medium", "high") else None
 
     @staticmethod
     def name() -> str:
@@ -109,6 +110,8 @@ class TernAgent(BaseAgent):
         settings.time_limit = self.time_limit
         settings.auto_approve = True  # only ever inside the task container
         settings.finish_gate = self.finish_gate
+        if self.reasoning:
+            settings.reasoning = self.reasoning
 
         probe = await environment.exec("pwd; command -v timeout >/dev/null && echo HAS_TIMEOUT")
         lines = (probe.stdout or "").split()
@@ -163,5 +166,6 @@ class TernAgent(BaseAgent):
             "cache_hit_rate": round(usage.cache_hit_rate, 4),
             "compactions": compactions,
             "finish_gate": settings.finish_gate,
+            "reasoning": settings.reasoning,
         }
         (self.logs_dir / "tern-summary.json").write_text(json.dumps(summary, indent=1))

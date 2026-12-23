@@ -136,6 +136,8 @@ class LLMClient:
             body["tools"] = tools
         if tool_choice:
             body["tool_choice"] = tool_choice
+        if s.reasoning:
+            body["reasoning"] = {"effort": s.reasoning}
         if s.provider:
             body["provider"] = {"order": [s.provider], "allow_fallbacks": False, "require_parameters": True}
         return body

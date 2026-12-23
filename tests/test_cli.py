@@ -35,8 +35,9 @@ def test_model_from_env(api, workdir, monkeypatch, capsys):
     monkeypatch.setenv("TERN_MODEL", "env/model")
     monkeypatch.setenv("TERN_PROVIDER", "")
     api.queue(text_reply("ok"))
-    main(["-p", "x", "--cwd", str(workdir), "--no-finish-gate"])
+    main(["-p", "x", "--cwd", str(workdir), "--no-finish-gate", "--reasoning", "low"])
     assert api.requests[0]["model"] == "env/model" and "provider" not in api.requests[0]
+    assert api.requests[0]["reasoning"] == {"effort": "low"}
 
 
 def test_budget_exit_code(api, workdir, monkeypatch, capsys):

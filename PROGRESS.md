@@ -116,3 +116,4 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   and the Phase 7 additions is built offline while Docker is busy.
   Practice-trial estimate: 7 used; Phase 6 ~10, 6A ~10, 6B up to ~25 → ~52, over the 50 cap.
 - 2026-12-24 User raised the practice-trial cap from 50 to 60 (runner enforces it).
+- 2026-12-24 6A: --reasoning low|medium|high (env TERN_REASONING, bench kwarg). Live check: StepFun accepts it but effort had no visible effect (digit-sum question: 241/189/198 reasoning tokens for low/medium/high, all correct). Default: not sent.

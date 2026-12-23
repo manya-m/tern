@@ -97,3 +97,12 @@ def test_computes_cost_when_api_does_not_report_it(api, settings, monkeypatch):
     c = run(_complete(settings))
     # 600k uncached * $1/M + 400k cached * $0.1/M + 1M out * $2/M
     assert c.usage.cost == pytest.approx(0.6 + 0.04 + 2.0)
+
+
+def test_reasoning_effort_is_sent_only_when_set(api, settings):
+    api.queue(text_reply("a"), text_reply("b"))
+    run(_complete(settings))
+    settings.reasoning = "high"
+    run(_complete(settings))
+    assert "reasoning" not in api.requests[0]
+    assert api.requests[1]["reasoning"] == {"effort": "high"}

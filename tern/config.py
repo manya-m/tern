@@ -10,6 +10,7 @@ DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1214"
 DEFAULT_PROVIDER = "stepfun/fp8"
 TOTAL_BUDGET_USD = 45.0
+REASONING_LEVELS = ("low", "medium", "high")
 BENCH_TRIAL_MAX_USD = 0.50
 
 
@@ -52,6 +53,7 @@ class Settings:
     max_cost: float | None = None  # per-run cap in USD
     time_limit: float | None = None  # per-run cap in seconds
     max_output_tokens: int = 16_000
+    reasoning: str | None = None  # low | medium | high, sent as OpenRouter's reasoning.effort
     finish_gate: bool = False  # on for headless and benchmark runs
     compact_at_tokens: int = 150_000  # summarise old history when a call's context reaches this
     auto_approve: bool = False
@@ -67,6 +69,7 @@ class Settings:
             total_budget=float(env.get("TERN_TOTAL_BUDGET", TOTAL_BUDGET_USD)),
             compact_at_tokens=int(env.get("TERN_COMPACT_AT", 150_000)),
             finish_gate=env.get("TERN_FINISH_GATE", "") == "1",
+            reasoning=env.get("TERN_REASONING") or None,
         )
 
     @property

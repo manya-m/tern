@@ -80,6 +80,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("--model", help="model id (env TERN_MODEL)")
     p.add_argument("--provider", help="pinned provider; '' lets the router choose (env TERN_PROVIDER)")
     p.add_argument("--base-url", help="API base URL (env TERN_BASE_URL)")
+    p.add_argument("--reasoning", choices=["low", "medium", "high"],
+                   help="reasoning effort to request (env TERN_REASONING)")
     p.add_argument("--max-cost", type=float, help="stop this run before it spends more than this (USD)")
     p.add_argument("--time-limit", type=float, help="stop this run after this many seconds")
     p.add_argument("--max-turns", type=int, help="stop after this many model calls")
@@ -100,6 +102,8 @@ def settings_from(args: argparse.Namespace) -> Settings:
         s.provider = args.provider
     if args.base_url:
         s.base_url = args.base_url
+    if args.reasoning:
+        s.reasoning = args.reasoning
     s.max_cost = args.max_cost
     s.time_limit = args.time_limit
     s.auto_approve = args.yes
