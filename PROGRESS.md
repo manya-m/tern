@@ -20,6 +20,9 @@
 - [ ] Phase 4 Basic score
 - [x] Phase 5 Reliability (2026-12-23)
 - [ ] Phase 6 Improve
+- [ ] Phase 6A Sub-agents, RLM, images (added 2026-12-24)
+- [ ] Phase 6B Self-improvement (added 2026-12-24)
+- [ ] Phase 7 additions: plan mode, /plan /undo /compact, web tools (off in benchmark)
 - [x] Phase 7 CLI (2026-12-23, done before Phase 6)
 - [ ] Phase 8 Final score
 - [ ] Phase 9 Release
@@ -104,3 +107,11 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   final-v0-infra-failures ($0.3659 counted). Stopped the run during coq-block-bound (no result,
   will rerun). Counted so far: atrx-vep-crispr PASS, batched-eval-parity fail,
   bun-sourcemap-leak fail. Waiting for the user to add credits.
+- 2026-12-24 Runner gets an OpenRouter credit check before each task (stops cleanly if credit
+  < $0.60). Copied the same runner file into the ~/tern-v0 baseline worktree (harness only;
+  agent code there is still exactly v0-baseline). User is adding $20 of credit; the baseline
+  resumes automatically once the balance is ≥ $5.
+- 2026-12-24 User added Phases 6A, 6B and Phase 7/9 additions (saved verbatim in PLAN.md).
+  Order: finish final-v0 → Phase 6 → 6A → 6B → Phase 7 additions → Phase 8 → 9. Code for 6A
+  and the Phase 7 additions is built offline while Docker is busy.
+  Practice-trial estimate: 7 used; Phase 6 ~10, 6A ~10, 6B up to ~25 → ~52, over the 50 cap.
