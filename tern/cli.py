@@ -89,6 +89,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                    help="headless: don't make the model re-check requirements before finishing")
     p.add_argument("-y", "--yes", action="store_true", help="approve every tool call without asking")
     p.add_argument("--cwd", help="working directory (default: current)")
+    p.add_argument("--no-web", action="store_true", help="leave out the web_search and web_fetch tools")
     p.add_argument("--resume", metavar="ID", help="interactive: continue a saved session")
     p.add_argument("--spend", action="store_true", help="print the total logged API spend and exit")
     return p.parse_args(argv)
@@ -108,6 +109,7 @@ def settings_from(args: argparse.Namespace) -> Settings:
     s.time_limit = args.time_limit
     s.auto_approve = args.yes
     s.finish_gate = args.task is not None and not args.no_finish_gate
+    s.web = not args.no_web
     return s
 
 
@@ -130,6 +132,7 @@ async def interactive(settings: Settings, args: argparse.Namespace) -> int:
     agent = await build_agent(settings, cwd=args.cwd, events=RichEvents(console),
                               approver=make_approver(console, auto=args.yes))
     agent.max_turns = args.max_turns
+    agent.undo_enabled = True
     repl = Repl(agent, console)
     if args.resume:
         repl.resume(args.resume)

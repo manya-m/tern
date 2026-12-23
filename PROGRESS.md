@@ -22,7 +22,7 @@
 - [ ] Phase 6 Improve
 - [ ] Phase 6A Sub-agents, RLM, images (added 2026-12-24)
 - [ ] Phase 6B Self-improvement (added 2026-12-24)
-- [ ] Phase 7 additions: plan mode, /plan /undo /compact, web tools (off in benchmark)
+- [x] Phase 7 additions: plan mode, /plan /undo /compact, web tools (off in benchmark)
 - [x] Phase 7 CLI (2026-12-23, done before Phase 6)
 - [ ] Phase 8 Final score
 - [ ] Phase 9 Release
@@ -135,3 +135,10 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   question with code alone (calls == steps, no llm_query) — these are grep-able questions, so this
   shows RLM beats truncation, not that it beats plain grep in the agent. First attempt failed:
   StepFun rejected 2.4M chars (≈1.04M tokens) as input_invalid; probe calls cost $0.039.
+- 2026-12-24 Phase 7 additions: plan mode (/plan [task]; edits blocked, note on each user message;
+  system prompt + tools unchanged so the cache survives), /undo (per-turn checkpoint of files touched
+  by write_file/edit_file; restores them and rolls back the conversation; warns that bash effects
+  aren't undone; interactive only), /compact (on-demand summary), web_search + web_fetch (Firecrawl
+  v2 — v1 now returns 410; plain-HTTP fetch fallback without a key; need approval; on in the CLI,
+  --no-web to drop, never in benchmark mode). Checked live: search, scrape, plain fetch.
+  107 offline tests + Docker test pass.

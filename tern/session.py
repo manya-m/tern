@@ -47,6 +47,10 @@ async def build_agent(settings: Settings, *, cwd: str | None = None, exec: Exec 
         from .subagent import make_task_tool
 
         extra.append(make_task_tool(agent))
+    if settings.web:
+        from .tools.web import web_tools
+
+        extra += web_tools(settings.firecrawl_key)
     if settings.rlm:
         from .rlm import make_rlm_tool
 

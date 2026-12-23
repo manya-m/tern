@@ -113,6 +113,7 @@ class TernAgent(BaseAgent):
         settings.auto_approve = True  # only ever inside the task container
         settings.finish_gate = self.finish_gate
         settings.subagents = self.subagents
+        settings.web = False  # web tools are never available in benchmark mode
         settings.rlm = self.rlm
         if self.reasoning:
             settings.reasoning = self.reasoning

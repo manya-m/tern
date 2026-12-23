@@ -22,6 +22,11 @@ HELP = """[bold]Commands[/]
   /help             show this help
   /cost             tokens and cost for this session, and total spend
   /model \\[name]     show the model, or switch to another one
+  /plan \[task]      toggle plan mode (read-only: investigate and propose a plan);
+                    with a task, turn it on and send the task
+  /undo             undo the last turn: restore files its edits changed and drop it
+                    from the conversation (changes made through bash are not undone)
+  /compact          summarise older history now to free up context
   /clear            start a new conversation (the old one stays saved)
   /resume \\[id]      list saved sessions, or continue one
   /exit             quit (Ctrl-D also works)
@@ -78,14 +83,48 @@ class Repl:
                         "the cache starts fresh with a new model")
             else:
                 c.print(f"model [bold]{escape(s.model)}[/] · provider {escape(s.provider or 'auto')}")
+        elif cmd == "/plan":
+            if arg:
+                self.agent.plan_mode = True
+                c.print("[magenta]plan mode on[/] [dim](file edits blocked; /plan again to leave)[/]")
+                await self.send(arg)
+            else:
+                self.agent.plan_mode = not self.agent.plan_mode
+                c.print("[magenta]plan mode on[/] [dim](file edits blocked; /plan again to leave)[/]"
+                        if self.agent.plan_mode else "[magenta]plan mode off[/]: edits allowed again")
+        elif cmd == "/undo":
+            await self.undo()
+        elif cmd == "/compact":
+            before = len(self.agent.messages)
+            try:
+                done = await self.agent.compact()
+            except Exception as e:
+                c.print(f"[red]compaction failed:[/] {escape(str(e))}")
+                return
+            c.print(f"[dim]compacted {before} → {len(self.agent.messages)} messages[/]" if done
+                    else "[dim]nothing to compact yet[/]")
         elif cmd == "/clear":
             self.agent.messages = self.agent.messages[:1]
+            self.agent.checkpoints.clear()
             self.session = Session(cwd=self.agent.ctx.cwd, model=self.agent.settings.model)
             c.print("[dim]started a new conversation[/]")
         elif cmd == "/resume":
             self.resume(arg)
         else:
             c.print(f"unknown command {escape(cmd)}; try /help")
+
+    async def undo(self) -> None:
+        c = self.console
+        r = await self.agent.undo()
+        if r is None:
+            c.print("nothing to undo")
+            return
+        files = ", ".join(escape(f) for f in r.files) if r.files else "no files"
+        c.print(f"undid the last turn: restored {files}"
+                + ("" if r.conversation else "; history was compacted since, so the conversation stays"))
+        if r.shell_used:
+            c.print("[yellow]that turn also ran shell commands; their effects were not undone[/]")
+        self.session.save(self.agent.messages, self.agent.usage, self.agent.settings.model)
 
     def resume(self, session_id: str) -> None:
         c = self.console
@@ -110,6 +149,7 @@ class Repl:
             return
         system = self.agent.messages[0]
         self.agent.messages = [system, *[m for m in s.messages if m["role"] != "system"]]
+        self.agent.checkpoints.clear()
         self.session = s
         c.print(f"resumed {escape(s.id)}: {escape(s.title)} ({len(s.messages)} messages)")
 
@@ -134,7 +174,8 @@ class Repl:
                            f"{escape(self.agent.ctx.cwd)}\n[dim]/help for commands[/]")
         while self.running:
             try:
-                line = (await asyncio.to_thread(self.console.input, "\n[bold cyan]›[/] ")).strip()
+                prompt = "\n[magenta]plan[/] [bold cyan]›[/] " if self.agent.plan_mode else "\n[bold cyan]›[/] "
+                line = (await asyncio.to_thread(self.console.input, prompt)).strip()
             except EOFError:
                 break
             if not line:

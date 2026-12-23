@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shlex
 import time
 import uuid
 from collections.abc import Awaitable, Callable
@@ -26,6 +27,28 @@ TRUNCATED_NOTE = (
     "a finished answer and any tool call in it may be incomplete. Continue the task. Keep each "
     "reply short: think briefly, and write large files in several smaller pieces."
 )
+
+
+PLAN_NOTE = ("[Plan mode is on: investigate with read-only tools, then reply with a concrete, step-by-step "
+             "plan. Do not change anything; file edits are blocked until the user leaves plan mode.]")
+EDIT_TOOLS = ("write_file", "edit_file")
+
+
+@dataclass
+class Checkpoint:
+    """State before one user turn, for /undo."""
+
+    n_messages: int
+    compactions: int
+    files: dict[str, bytes | None] = field(default_factory=dict)  # None: the file did not exist
+    shell_used: bool = False
+
+
+@dataclass
+class UndoResult:
+    files: list[str]
+    conversation: bool  # False if history was compacted since the checkpoint
+    shell_used: bool
 
 
 class Events:
@@ -79,6 +102,9 @@ class Agent:
         self._queued: list[dict[str, Any]] = []  # added as one user message after the next tool results
         self.gate_fired = False
         self.wrap_up_fired = False
+        self.plan_mode = False
+        self.undo_enabled = False  # the REPL turns this on; benchmark runs skip the extra reads
+        self.checkpoints: list[Checkpoint] = []
         self._by_name = {t.name: t for t in self.tools}
         self._schemas = [t.schema() for t in self.tools]
         self._started = time.monotonic()
@@ -114,7 +140,9 @@ class Agent:
 
     async def run(self, task: str) -> RunResult:
         """Add a user message and work until the model stops calling tools."""
-        self._append({"role": "user", "content": task})
+        if self.undo_enabled:
+            self.checkpoints.append(Checkpoint(len(self.messages), self.compactions))
+        self._append({"role": "user", "content": f"{PLAN_NOTE}\n\n{task}" if self.plan_mode else task})
         turns = 0
         final = ""
         status, error = "done", ""
@@ -185,7 +213,40 @@ class Agent:
                                             f"${s.max_cost - self.budget.run_spent:.2f}"))
             self.wrap_up_fired = True
 
-    async def _compact(self) -> None:
+    async def compact(self) -> bool:
+        """Summarise old history now (the /compact command). Returns False if there was nothing to do."""
+        return await self._compact()
+
+    async def undo(self) -> UndoResult | None:
+        """Restore files changed by the last turn's edit tools and drop that turn from the history."""
+        if not self.checkpoints:
+            return None
+        cp = self.checkpoints.pop()
+        for path, data in cp.files.items():
+            if data is None:
+                await self.ctx.sh(f"rm -f {shlex.quote(path)}")
+            else:
+                await self.ctx.write_bytes(path, data)
+        rolled_back = cp.compactions == self.compactions
+        if rolled_back:
+            self.messages = self.messages[: cp.n_messages]
+        self.transcript.append({"role": "system", "content": "[undo]"})
+        return UndoResult(sorted(cp.files), rolled_back, cp.shell_used)
+
+    async def _snapshot(self, tool: Tool, args: dict[str, Any]) -> None:
+        cp = self.checkpoints[-1]
+        if tool.name in ("bash", "terminal"):
+            cp.shell_used = True
+        elif tool.name in EDIT_TOOLS and "path" in args:
+            path = self.ctx.resolve(args["path"])
+            if path not in cp.files:
+                try:
+                    cp.files[path] = await self.ctx.read_bytes(path)
+                except ToolError as e:
+                    if "does not exist" in str(e):
+                        cp.files[path] = None
+
+    async def _compact(self) -> bool:
         """Replace old history with a summary the model writes itself.
 
         The summary request is appended to the current history and sent with the
@@ -193,7 +254,7 @@ class Agent:
         """
         start = context.recent_start(self.messages, self._n_head, context.KEEP_RECENT_CHARS)
         if start <= self._n_head or start >= len(self.messages):
-            return  # nothing old enough to summarise, or no recent turn to keep
+            return False  # nothing old enough to summarise, or no recent turn to keep
         request = {"role": "user", "content": SUMMARY_REQUEST}
         self.budget.check(self._estimate_next_call())
         completion = await self.client.complete([*self.messages, request], self._schemas, tool_choice="none")
@@ -202,6 +263,7 @@ class Agent:
         self.messages = compacted(self.messages, self._n_head, start, completion.content.strip())
         self.transcript += [request, completion.to_message(), {"role": "system", "content": "[history compacted]"}]
         self.compactions += 1
+        return True
 
     async def _call_model(self, remaining: float | None) -> Completion:
         coro = self.client.complete(self.messages, self._schemas,
@@ -249,11 +311,16 @@ class Agent:
             if not isinstance(args, dict):
                 raise ToolError("arguments must be a JSON object")
             self.events.tool_start(call, args)
+            if self.plan_mode and tool.name in EDIT_TOOLS:
+                raise ToolError("plan mode is on, so file edits are blocked. Finish the plan; the user "
+                                "will leave plan mode to carry it out.")
             if not tool.read_only and not await self.approver(tool, args):
                 result = "Not approved: this tool call was declined. Do not retry it unchanged; try another way or explain what you need."
             else:
                 if tool.name == "bash" and (remaining := self.remaining_time()) is not None:
                     args["timeout"] = max(1.0, min(float(args.get("timeout") or 120), remaining))
+                if self.undo_enabled and self.checkpoints:
+                    await self._snapshot(tool, args)
                 result = await tool.run(args, self.ctx)
                 self._tool_calls_run += 1
                 result = await trim_tool_output(result, self.ctx, tool.name, self._tool_calls_run)
