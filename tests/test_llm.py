@@ -106,3 +106,29 @@ def test_reasoning_effort_is_sent_only_when_set(api, settings):
     run(_complete(settings))
     assert "reasoning" not in api.requests[0]
     assert api.requests[1]["reasoning"] == {"effort": "high"}
+
+
+def test_rides_out_a_network_outage_then_gives_up(api, settings, monkeypatch):
+    import httpx
+    from tern.llm import LLMClient, LLMError
+    client = LLMClient(settings, base_delay=0.01, network_patience=0.05)
+    real = client._stream_once
+    fails = {"n": 12}  # far more than max_retries (5): connection errors use their own budget
+
+    async def flaky(*a, **k):
+        if fails["n"] > 0:
+            fails["n"] -= 1
+            raise httpx.ConnectError("nodename nor servname provided")
+        return await real(*a, **k)
+
+    monkeypatch.setattr(client, "_stream_once", flaky)
+    client.network_patience = 10.0
+    api.queue(text_reply("back online"))
+    c = run(client.complete([{"role": "user", "content": "hi"}], []))
+    assert c.content == "back online" and fails["n"] == 0
+
+    fails["n"] = 10**6
+    client.network_patience = 0.05
+    with pytest.raises(LLMError, match="network unreachable"):
+        run(client.complete([{"role": "user", "content": "hi"}], []))
+    run(client.aclose())

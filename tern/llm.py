@@ -112,10 +112,12 @@ class StreamAssembler:
 
 class LLMClient:
     def __init__(self, settings: Settings, max_retries: int = 5, base_delay: float = 1.0,
+                 network_patience: float = 900.0,
                  timeout: float = 300.0) -> None:
         self.settings = settings
         self.max_retries = max_retries
         self.base_delay = base_delay
+        self.network_patience = network_patience
         self._http = httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=20.0))
 
     async def aclose(self) -> None:
@@ -147,15 +149,25 @@ class LLMClient:
                        on_reasoning: TextCallback | None = None,
                        tool_choice: str | None = None) -> Completion:
         body = self.build_body(messages, tools, tool_choice)
-        for attempt in range(self.max_retries + 1):
+        attempt, offline_tries, offline_waited = 0, 0, 0.0
+        while True:
             try:
                 return await self._stream_once(body, on_text, on_reasoning)
+            except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+                # The request never reached the server (DNS, refused, no route): nothing was
+                # billed, so ride out a network outage instead of failing the whole run.
+                if offline_waited >= self.network_patience:
+                    raise LLMError(f"network unreachable for {offline_waited:.0f}s: {e}") from e
+                delay = min(self.base_delay * 2**offline_tries, 30.0 * self.base_delay)
+                await asyncio.sleep(delay)
+                offline_tries += 1
+                offline_waited += delay
             except (_Retryable, httpx.TransportError) as e:
-                if attempt == self.max_retries:
+                if attempt >= self.max_retries:
                     raise LLMError(f"giving up after {attempt + 1} attempts: {e}") from e
                 delay = getattr(e, "retry_after", None) or min(self.base_delay * 2**attempt, 30.0)
                 await asyncio.sleep(delay * (0.75 + random.random() / 2))
-        raise AssertionError("unreachable")
+                attempt += 1
 
     async def _stream_once(self, body: dict[str, Any], on_text: TextCallback | None,
                            on_reasoning: TextCallback | None) -> Completion:

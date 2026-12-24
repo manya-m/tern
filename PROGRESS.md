@@ -153,3 +153,10 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   comparison with `run.py --agent-src` (counts toward the 60-trial cap) → `decide` applies the
   keep rule (more passes, or same passes at ≥20% lower cost). Every round logged in
   bench/selfimprove/log.jsonl.
+- 2026-12-24 final-v0: a network outage (DNS failures) hit the last 9 tasks: photonic-waveguide-routing
+  stopped with "giving up after 6 attempts" after 18 calls, and 8 tasks failed in 4-10 s when their
+  containers could not start. Records moved to bench/results/final-v0-infra-failures/*.network-outage.json
+  (kept); those 9 are being rerun with the unchanged v0 code. Before the outage: 4/21 passed.
+- 2026-12-24 Phase 6 fix ($0): connection failures (DNS, refused, connect timeout) never reach the
+  server, so they are now retried for up to 15 min (backoff to 30 s) on their own budget instead of
+  counting toward the 5 normal retries. The agent's time limit still bounds the wait.
