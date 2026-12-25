@@ -166,3 +166,4 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   satb-audio-transcription. Infrastructure failures rerun with unchanged code (records kept in
   bench/results/final-v0-infra-failures): Mac sleep (biped-contact-dynamics), OpenRouter credit ran out
   (cad-model), network outage (9 tasks), battery hibernation (shadow-relay). Transcripts not read.
+- 2026-12-25 User approved the whole practice plan (Phase 6 ref 10 trials, 6A 5, 6B up to 2×10 + proposals; ~$6 expected, $25 worst case); stop and ask if practice spend passes $10 (total logged spend $16.08). Spend at approval: $6.08.
