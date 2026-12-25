@@ -1,0 +1,116 @@
+"""Build the README's results tables and score-vs-cost chart from saved results only.
+
+  uv run python -m tern.bench.report final-v0 final-v1-a final-v1-b --ablation practice:phase6-ref-a,...
+
+Writes bench/report.md and bench/score_vs_cost.svg. Every number comes from
+bench/results/<name>/*.json; nothing is typed in by hand.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from .run import RESULTS, ROOT
+
+LABEL = "self-reported, 30-task subset of Terminal-Bench 4.1"
+
+
+def load(name: str) -> list[dict]:
+    return [json.loads(f.read_text()) for f in sorted((RESULTS / name).glob("*.json"))
+            if f.name not in ("summary.json", "run.json")]
+
+
+def stats(rows: list[dict]) -> dict:
+    n = len(rows)
+    cost = sum(r.get("cost_usd") or 0 for r in rows)
+    prompt = sum(r.get("prompt_tokens") or 0 for r in rows)
+    cached = sum(r.get("cached_tokens") or 0 for r in rows)
+    return {"n": n, "passed": sum(bool(r["passed"]) for r in rows), "cost": cost,
+            "mean_cost": cost / n if n else 0.0, "cache": cached / prompt if prompt else 0.0,
+            "hours": sum(r.get("wall_sec") or 0 for r in rows) / 3600}
+
+
+def results_table(names: list[str]) -> str:
+    lines = ["| run | tasks | passed | pass rate | total cost | cost / task | cache hit | wall time |",
+             "|---|---|---|---|---|---|---|---|"]
+    for name in names:
+        s = stats(load(name))
+        rate = s["passed"] / s["n"] if s["n"] else 0
+        lines.append(f"| {name} | {s['n']} | {s['passed']} | {rate:.1%} | ${s['cost']:.2f} | "
+                     f"${s['mean_cost']:.3f} | {s['cache']:.0%} | {s['hours']:.1f} h |")
+    return "\n".join(lines)
+
+
+def per_task_table(names: list[str]) -> str:
+    runs = {n: {r["task"]: r for r in load(n)} for n in names}
+    tasks = sorted(set().union(*[set(v) for v in runs.values()]))
+    lines = ["| task | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
+    for t in tasks:
+        cells = []
+        for n in names:
+            r = runs[n].get(t)
+            cells.append("—" if r is None else f"{'✅' if r['passed'] else '❌'} ${r.get('cost_usd') or 0:.3f}")
+        lines.append(f"| {t} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def ablation_table(groups: list[tuple[str, list[str]]]) -> str:
+    lines = ["| configuration | trials | passed | total cost | cost / trial |", "|---|---|---|---|---|"]
+    for label, names in groups:
+        rows = [r for n in names for r in load(n)]
+        s = stats(rows)
+        lines.append(f"| {label} | {s['n']} | {s['passed']} | ${s['cost']:.2f} | ${s['mean_cost']:.3f} |")
+    return "\n".join(lines)
+
+
+def svg_chart(points: list[tuple[str, float, float]], path: Path) -> None:
+    """Pass rate (y) against mean cost per task (x), one dot per run. Plain SVG, no dependencies."""
+    w, h, pad = 560, 360, 60
+    max_x = max([p[1] for p in points] + [0.01]) * 1.25
+    max_y = max([p[2] for p in points] + [0.1]) * 1.25
+    sx = lambda x: pad + x / max_x * (w - 2 * pad)
+    sy = lambda y: h - pad - y / max_y * (h - 2 * pad)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" font-family="sans-serif" '
+           'font-size="12">', f'<rect width="{w}" height="{h}" fill="white"/>',
+           f'<line x1="{pad}" y1="{h - pad}" x2="{w - pad}" y2="{h - pad}" stroke="#333"/>',
+           f'<line x1="{pad}" y1="{pad}" x2="{pad}" y2="{h - pad}" stroke="#333"/>']
+    for i in range(5):
+        x, y = max_x * i / 4, max_y * i / 4
+        out.append(f'<text x="{sx(x):.0f}" y="{h - pad + 18}" text-anchor="middle" fill="#555">${x:.3f}</text>')
+        out.append(f'<text x="{pad - 8}" y="{sy(y) + 4:.0f}" text-anchor="end" fill="#555">{y:.0%}</text>')
+        out.append(f'<line x1="{pad}" y1="{sy(y):.0f}" x2="{w - pad}" y2="{sy(y):.0f}" stroke="#eee"/>')
+    for label, x, y in points:
+        out.append(f'<circle cx="{sx(x):.1f}" cy="{sy(y):.1f}" r="6" fill="#2a6fdb"/>')
+        out.append(f'<text x="{sx(x) + 10:.1f}" y="{sy(y) + 4:.1f}" fill="#222">{label}</text>')
+    out.append(f'<text x="{w / 2}" y="{h - 15}" text-anchor="middle">mean API cost per task (USD)</text>')
+    out.append(f'<text x="18" y="{h / 2}" text-anchor="middle" transform="rotate(-90 18 {h / 2})">pass rate</text>')
+    out.append(f'<text x="{w / 2}" y="24" text-anchor="middle" font-weight="bold">tern: score vs cost ({LABEL})</text>')
+    out.append("</svg>")
+    path.write_text("\n".join(out) + "\n")
+
+
+def main() -> int:
+    p = argparse.ArgumentParser()
+    p.add_argument("runs", nargs="+", help="final-test result folders, in order")
+    p.add_argument("--ablation", action="append", default=[],
+                   help="label:folder1,folder2 (practice comparisons); repeatable")
+    args = p.parse_args()
+    parts = [f"## Results ({LABEL})", "", results_table(args.runs), "", "### Per task", "",
+             per_task_table(args.runs)]
+    if args.ablation:
+        groups = [(a.split(":", 1)[0], a.split(":", 1)[1].split(",")) for a in args.ablation]
+        parts += ["", "## Ablations (practice tasks, not the final-test set)", "", ablation_table(groups)]
+    (ROOT / "bench" / "report.md").write_text("\n".join(parts) + "\n")
+    points = []
+    for name in args.runs:
+        s = stats(load(name))
+        points.append((name, s["mean_cost"], s["passed"] / s["n"] if s["n"] else 0))
+    svg_chart(points, ROOT / "bench" / "score_vs_cost.svg")
+    print((ROOT / "bench" / "report.md").read_text())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

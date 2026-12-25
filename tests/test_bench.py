@@ -62,3 +62,21 @@ def test_collect_and_summarize(tmp_path, monkeypatch):
     s = bench_run.summarize(out)
     assert s["n_tasks"] == 2 and s["passed"] == 1 and s["pass_rate"] == 0.5
     assert s["total_cost_usd"] == 0.02 and s["cache_hit_rate"] == 0.8
+
+
+def test_report_tables_and_chart_come_from_result_files(tmp_path, monkeypatch):
+    import json
+    from tern.bench import report
+    run_dir = tmp_path / "final-x"
+    run_dir.mkdir()
+    for task, ok, cost in [("a", True, 0.1), ("b", False, 0.3)]:
+        (run_dir / f"{task}.json").write_text(json.dumps(
+            {"task": task, "passed": ok, "cost_usd": cost, "prompt_tokens": 100, "cached_tokens": 90,
+             "wall_sec": 1800}))
+    (run_dir / "summary.json").write_text("{}")
+    monkeypatch.setattr(report, "RESULTS", tmp_path)
+    table = report.results_table(["final-x"])
+    assert "| final-x | 2 | 1 | 50.0% | $0.40 | $0.200 | 90% | 1.0 h |" in table
+    assert "| a | ✅ $0.100 |" in report.per_task_table(["final-x"])
+    report.svg_chart([("final-x", 0.2, 0.5)], tmp_path / "c.svg")
+    assert "<circle" in (tmp_path / "c.svg").read_text()
