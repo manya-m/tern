@@ -44,6 +44,14 @@ def account_credit() -> float | None:
         return None
 
 
+def on_battery() -> bool:
+    """macOS only: True while running on battery (a low battery hibernates the Mac mid-trial)."""
+    if sys.platform != "darwin":
+        return False
+    out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
+    return "Battery Power" in out
+
+
 def practice_trials_used() -> int:
     return sum(
         1 for f in RESULTS.glob("*/*.json")
@@ -76,11 +84,16 @@ def run_task(task: str, task_dir: Path, name: str, split: str, extra_ak: list[st
     env = dict(os.environ)
     if agent_src is not None:  # import tern from another checkout (a self-improvement candidate)
         env["PYTHONPATH"] = str(agent_src)
-    start = time.monotonic()
+    start, start_clock = time.monotonic(), time.time()
     with (job_dir / f"{task}.harbor.log").open("w") as log:
         proc = subprocess.run(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, env=env)
     wall = time.monotonic() - start
-    return collect(task, split, trial_root, wall, proc.returncode)
+    record = collect(task, split, trial_root, wall, proc.returncode)
+    # On macOS the monotonic clock stops while the machine sleeps; the wall clock doesn't.
+    slept = (time.time() - start_clock) - wall
+    if slept > 60:
+        record["slept_sec"] = round(slept)
+    return record
 
 
 def collect(task: str, split: str, trial_root: Path, wall: float, harbor_exit: int) -> dict[str, Any]:
@@ -193,11 +206,18 @@ def main() -> int:
             print(f"OpenRouter credit is ${credit:.2f}, less than one trial's cap; stopping. "
                   "Add credit and re-run the same command to resume.", file=sys.stderr)
             break
+        if on_battery():
+            print("on battery power: waiting for AC before the next trial", flush=True)
+            while on_battery():
+                time.sleep(30)
         print(f"[{i}/{len(tasks)}] {task} ...", flush=True)
         record = run_task(task, args.tasks_dir / task, args.name, args.split, args.ak, args.agent_src)
         result_file.write_text(json.dumps(record, indent=2) + "\n")
         print(f"    {'PASS' if record['passed'] else 'fail'} · {record['status']} · "
               f"${record.get('cost_usd') or 0:.4f} · {record['wall_sec']:.0f}s", flush=True)
+        if "slept_sec" in record:
+            print(f"    WARNING: the machine slept {record['slept_sec']}s during this trial "
+                  "(infrastructure failure; move the record aside and rerun)", flush=True)
     s = summarize(out_dir)
     print(f"{args.name}: {s['passed']}/{s['n_tasks']} passed · ${s['total_cost_usd']:.4f} total · "
           f"${s['mean_cost_usd']:.4f}/task · cache {s['cache_hit_rate']:.0%}")
