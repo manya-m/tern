@@ -1,0 +1,20 @@
+{
+  "task": "retro-console-soc",
+  "split": "final",
+  "wall_sec": 5583.9,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.23458872600000008,
+  "prompt_tokens": 15568926,
+  "cached_tokens": 15139584,
+  "completion_tokens": 598929,
+  "calls": 198,
+  "turns": 197,
+  "agent_sec": 5418.228172208881,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/retro-console-soc/retro-console-soc__zckQMRa"
+}

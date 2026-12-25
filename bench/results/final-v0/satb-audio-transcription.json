@@ -1,0 +1,20 @@
+{
+  "task": "satb-audio-transcription",
+  "split": "final",
+  "wall_sec": 5645.9,
+  "harbor_exit": 0,
+  "passed": true,
+  "reward": 1.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.3154214339999999,
+  "prompt_tokens": 18241630,
+  "cached_tokens": 17587456,
+  "completion_tokens": 799924,
+  "calls": 253,
+  "turns": 251,
+  "agent_sec": 5568.900751249865,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/satb-audio-transcription/satb-audio-transcription__KhPFhh2"
+}

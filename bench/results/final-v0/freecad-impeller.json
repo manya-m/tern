@@ -1,0 +1,20 @@
+{
+  "task": "freecad-impeller",
+  "split": "final",
+  "wall_sec": 1185.3,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.056081283,
+  "prompt_tokens": 381893,
+  "cached_tokens": 355072,
+  "completion_tokens": 178457,
+  "calls": 27,
+  "turns": 27,
+  "agent_sec": 828.1208967908751,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/freecad-impeller/freecad-impeller__Dx5JUSx"
+}

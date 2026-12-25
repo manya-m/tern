@@ -1,0 +1,20 @@
+{
+  "task": "satb-audio-transcription",
+  "split": "final",
+  "wall_sec": 4.5,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": null,
+  "status": "unknown",
+  "exception": "RuntimeError",
+  "cost_usd": 0.0,
+  "prompt_tokens": 0,
+  "cached_tokens": 0,
+  "completion_tokens": 0,
+  "calls": 0,
+  "turns": null,
+  "agent_sec": null,
+  "model": null,
+  "provider": null,
+  "trial_dir": "jobs/final-v0/satb-audio-transcription/satb-audio-transcription__bCnnmkT"
+}

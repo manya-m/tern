@@ -1,0 +1,20 @@
+{
+  "task": "sglang-qwen-burst",
+  "split": "final",
+  "wall_sec": 7267.6,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "budget",
+  "exception": null,
+  "cost_usd": 0.4854684180000002,
+  "prompt_tokens": 53789730,
+  "cached_tokens": 52160512,
+  "completion_tokens": 950121,
+  "calls": 644,
+  "turns": 639,
+  "agent_sec": 7110.351241749944,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/sglang-qwen-burst/sglang-qwen-burst__jWxo4Ap"
+}

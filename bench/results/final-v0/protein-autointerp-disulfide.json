@@ -1,0 +1,20 @@
+{
+  "task": "protein-autointerp-disulfide",
+  "split": "final",
+  "wall_sec": 6446.5,
+  "harbor_exit": 0,
+  "passed": true,
+  "reward": 1.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.16564156199999996,
+  "prompt_tokens": 6749326,
+  "cached_tokens": 6615808,
+  "completion_tokens": 485680,
+  "calls": 138,
+  "turns": 138,
+  "agent_sec": 6394.225550541887,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/protein-autointerp-disulfide/protein-autointerp-disulfide__YQCri3c"
+}

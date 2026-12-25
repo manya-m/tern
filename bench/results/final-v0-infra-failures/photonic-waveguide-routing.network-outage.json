@@ -1,0 +1,20 @@
+{
+  "task": "photonic-waveguide-routing",
+  "split": "final",
+  "wall_sec": 1020.3,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": null,
+  "status": "error",
+  "exception": "RuntimeError",
+  "cost_usd": 0.039912395999999996,
+  "prompt_tokens": 204316,
+  "cached_tokens": 184064,
+  "completion_tokens": 127058,
+  "calls": 18,
+  "turns": 18,
+  "agent_sec": 996.1938578749541,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/photonic-waveguide-routing/photonic-waveguide-routing__LHoMs6u"
+}

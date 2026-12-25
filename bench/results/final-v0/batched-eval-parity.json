@@ -1,0 +1,20 @@
+{
+  "task": "batched-eval-parity",
+  "split": "final",
+  "wall_sec": 1332.3,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.088573299,
+  "prompt_tokens": 1235109,
+  "cached_tokens": 1180416,
+  "completion_tokens": 275669,
+  "calls": 37,
+  "turns": 37,
+  "agent_sec": 1202.8519409159198,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/batched-eval-parity/batched-eval-parity__bnbbqfW"
+}

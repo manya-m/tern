@@ -1,0 +1,20 @@
+{
+  "task": "photonic-waveguide-routing",
+  "split": "final",
+  "wall_sec": 509.1,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.032990328,
+  "prompt_tokens": 163092,
+  "cached_tokens": 145152,
+  "completion_tokens": 104757,
+  "calls": 13,
+  "turns": 13,
+  "agent_sec": 461.57891574990936,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/photonic-waveguide-routing/photonic-waveguide-routing__HFN3DPc"
+}

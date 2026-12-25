@@ -1,0 +1,21 @@
+{
+  "task": "biped-contact-dynamics",
+  "split": "final",
+  "wall_sec": 2479.0,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "killed",
+  "exception": "AgentTimeoutError",
+  "cost_usd": 0.13343798999999998,
+  "prompt_tokens": 1942346,
+  "cached_tokens": 1877760,
+  "completion_tokens": 419258,
+  "calls": 67,
+  "turns": null,
+  "agent_sec": null,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0-infra-failures/biped-contact-dynamics/biped-contact-dynamics__E4kDLNL",
+  "infra_failure": "Mac slept 05:45-16:54 local during the trial; Harbor's wall-clock 28800s agent timeout expired (AgentTimeoutError at 2479s of awake time). Rerun after the main pass."
+}

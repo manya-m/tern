@@ -1,0 +1,20 @@
+{
+  "task": "glycan-ms2-elucidation",
+  "split": "final",
+  "wall_sec": 2412.8,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.20603359500000007,
+  "prompt_tokens": 9471953,
+  "cached_tokens": 9057280,
+  "completion_tokens": 537824,
+  "calls": 147,
+  "turns": 146,
+  "agent_sec": 2367.5097608328797,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/glycan-ms2-elucidation/glycan-ms2-elucidation__aABzZH9"
+}

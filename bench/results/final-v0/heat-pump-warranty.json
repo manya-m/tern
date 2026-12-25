@@ -1,0 +1,20 @@
+{
+  "task": "heat-pump-warranty",
+  "split": "final",
+  "wall_sec": 773.7,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.051681105,
+  "prompt_tokens": 3188867,
+  "cached_tokens": 3089920,
+  "completion_tokens": 132084,
+  "calls": 61,
+  "turns": 61,
+  "agent_sec": 723.5880612500478,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/heat-pump-warranty/heat-pump-warranty__WkxJHue"
+}

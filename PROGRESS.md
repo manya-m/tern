@@ -17,7 +17,7 @@
 - [x] Phase 1 Core (2026-12-22)
 - [x] Phase 2 Benchmark connection (2026-12-22)
 - [x] Phase 3 Caching (2026-12-22)
-- [ ] Phase 4 Basic score
+- [x] Phase 4 Basic score
 - [x] Phase 5 Reliability (2026-12-23)
 - [ ] Phase 6 Improve
 - [ ] Phase 6A Sub-agents, RLM, images (added 2026-12-24)
@@ -160,3 +160,9 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
 - 2026-12-24 Phase 6 fix ($0): connection failures (DNS, refused, connect timeout) never reach the
   server, so they are now retried for up to 15 min (backoff to 30 s) on their own budget instead of
   counting toward the 5 normal retries. The agent's time limit still bounds the wait.
+- 2026-12-25 **Phase 4 done. final-v0 (tag v0-baseline): 6/30 passed (20.0%), $4.5006 total, $0.150/task,
+  cache hit 97%.** Statuses: 28 done, 2 budget (hit $0.50 cap). Passed: atrx-vep-crispr,
+  embedding-drift-monitor, layout-config-recreation2, mvcc-lsm-compaction, protein-autointerp-disulfide,
+  satb-audio-transcription. Infrastructure failures rerun with unchanged code (records kept in
+  bench/results/final-v0-infra-failures): Mac sleep (biped-contact-dynamics), OpenRouter credit ran out
+  (cad-model), network outage (9 tasks), battery hibernation (shadow-relay). Transcripts not read.

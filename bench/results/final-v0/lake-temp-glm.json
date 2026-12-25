@@ -1,0 +1,20 @@
+{
+  "task": "lake-temp-glm",
+  "split": "final",
+  "wall_sec": 4863.0,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.14439061499999997,
+  "prompt_tokens": 10059189,
+  "cached_tokens": 9666560,
+  "completion_tokens": 334812,
+  "calls": 152,
+  "turns": 151,
+  "agent_sec": 4743.604155290872,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/lake-temp-glm/lake-temp-glm__wfBGBC6"
+}

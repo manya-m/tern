@@ -1,0 +1,20 @@
+{
+  "task": "freecad-spring-clip",
+  "split": "final",
+  "wall_sec": 1671.0,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.09266777999999999,
+  "prompt_tokens": 231412,
+  "cached_tokens": 209920,
+  "completion_tokens": 302470,
+  "calls": 29,
+  "turns": 29,
+  "agent_sec": 1371.4253265829757,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/freecad-spring-clip/freecad-spring-clip__7PBw6Ej"
+}

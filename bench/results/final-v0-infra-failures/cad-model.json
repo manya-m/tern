@@ -1,0 +1,21 @@
+{
+  "task": "cad-model",
+  "split": "final",
+  "wall_sec": 5037.3,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "error",
+  "exception": null,
+  "cost_usd": 0.3659213159999999,
+  "prompt_tokens": 37226300,
+  "cached_tokens": 36210944,
+  "completion_tokens": 784844,
+  "calls": 483,
+  "turns": 479,
+  "agent_sec": 4984.0930057500955,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0-infra-failures/cad-model/cad-model__jEMNtnp",
+  "infra_failure": "OpenRouter account ran out of prepaid credit (HTTP 402) at call 483; rerun after credits are added."
+}

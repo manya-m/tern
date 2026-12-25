@@ -1,0 +1,20 @@
+{
+  "task": "sound-change-cascade",
+  "split": "final",
+  "wall_sec": 1629.8,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.14915144700000008,
+  "prompt_tokens": 9816945,
+  "cached_tokens": 9416448,
+  "completion_tokens": 349965,
+  "calls": 133,
+  "turns": 132,
+  "agent_sec": 1588.4676323339809,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v0/sound-change-cascade/sound-change-cascade__xDiyy3b"
+}
