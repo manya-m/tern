@@ -1,0 +1,20 @@
+{
+  "task": "formal-crypto",
+  "split": "practice",
+  "wall_sec": 4572.8,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.32794011899999975,
+  "prompt_tokens": 35812397,
+  "cached_tokens": 34218496,
+  "completion_tokens": 523566,
+  "calls": 398,
+  "turns": 393,
+  "agent_sec": 3944.4589559161104,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/phase6-ref-b/formal-crypto/formal-crypto__yJ288CN"
+}

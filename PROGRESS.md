@@ -175,3 +175,6 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   (≈$0.53 for the images alone) and stopped the run at $0.22 of a $0.50 cap. Fix: estimates count
   an image as ~1,500 tokens; past 8 images in context, all but the newest 2 become a text note
   (batched, so one cache miss per 6 images). Reference restarted from scratch on the fixed code.
+- 2026-12-27 Phase 6 reference (fixed code, compare set, 2 passes): phase6-ref-a 0/5 $1.6604,
+  phase6-ref-b 0/5 $1.5492 → 0/10, $3.21, $0.321/trial. All trials ended "done" except 1 budget
+  (layout-config-recreation in ref-b). Practice trials used: 21/60. Total spend $10.15.

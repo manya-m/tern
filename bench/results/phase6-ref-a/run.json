@@ -1,0 +1,9 @@
+{
+  "split": "practice",
+  "dataset": "terminal-bench/terminal-bench@4.1.0",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "agent_kwargs": [],
+  "agent_src": null,
+  "started": "2026-12-26T10:58:45"
+}
