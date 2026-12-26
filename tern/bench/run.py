@@ -46,7 +46,7 @@ def account_credit() -> float | None:
 
 def on_battery() -> bool:
     """macOS only: True while running on battery (a low battery hibernates the Mac mid-trial)."""
-    if sys.platform != "darwin":
+    if sys.platform != "darwin" or os.environ.get("TERN_ALLOW_BATTERY") == "1":
         return False
     out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
     return "Battery Power" in out
