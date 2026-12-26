@@ -77,3 +77,20 @@ def test_tool_wrapper_guards_tools_added_by_build_agent(api, settings, workdir):
     agent, _ = _go(settings, workdir, tool_wrapper=guarded)
     assert "blocked in benchmark mode" in api.requests[1]["messages"][-1]["content"]
     assert {"view_image", "task"} <= set(agent._by_name)
+
+
+def test_images_are_pruned_in_batches_and_estimated_cheaply(api, settings, workdir):
+    from tern.agent import KEEP_IMAGES, MAX_IMAGES, is_image_message, prompt_chars
+    big = tiny_png() + b"\x00" * 400_000  # a large image file
+    for i in range(MAX_IMAGES + 1):
+        (workdir / f"s{i}.png").write_bytes(big)
+    api.queue(*[tool_reply((f"c{i}", "view_image", {"path": f"s{i}.png"})) for i in range(MAX_IMAGES + 1)],
+              text_reply("done"))
+    agent, result = _go(settings, workdir)
+    assert result.status == "done"  # the estimate did not trip the cost cap
+    before_prune = api.requests[MAX_IMAGES]["messages"]
+    assert sum(is_image_message(m) for m in before_prune) == MAX_IMAGES
+    last = api.requests[-1]["messages"]
+    assert sum(is_image_message(m) for m in last) == KEEP_IMAGES
+    assert "image removed from context" in str(last)
+    assert prompt_chars(before_prune) < 200_000  # 8 images of ~530k base64 chars each

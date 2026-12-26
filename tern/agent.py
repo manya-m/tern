@@ -32,6 +32,26 @@ TRUNCATED_NOTE = (
 PLAN_NOTE = ("[Plan mode is on: investigate with read-only tools, then reply with a concrete, step-by-step "
              "plan. Do not change anything; file edits are blocked until the user leaves plan mode.]")
 EDIT_TOOLS = ("write_file", "edit_file")
+IMAGE_TOKENS = 1_500  # rough upper bound for one image; its base64 text is not what gets billed
+MAX_IMAGES, KEEP_IMAGES = 8, 2  # past MAX_IMAGES in context, drop all but the newest KEEP_IMAGES
+
+
+def is_image_message(m: dict[str, Any]) -> bool:
+    return m["role"] == "user" and isinstance(m.get("content"), list) and any(
+        part.get("type") == "image_url" for part in m["content"])
+
+
+def prompt_chars(messages: list[dict[str, Any]]) -> int:
+    """Size of the history for cost estimates, counting each image as IMAGE_TOKENS, not its base64."""
+    total = 0
+    for m in messages:
+        if is_image_message(m):
+            text = [p for p in m["content"] if p.get("type") != "image_url"]
+            n_images = len(m["content"]) - len(text)
+            total += len(json.dumps(text)) + n_images * IMAGE_TOKENS * 3
+        else:
+            total += len(json.dumps(m))
+    return total
 
 
 @dataclass
@@ -185,6 +205,7 @@ class Agent:
             for message in self._queued:
                 self._append(message)
             self._queued.clear()
+            self._prune_images()
             if truncated:
                 self._notes.insert(0, TRUNCATED_NOTE)
             self._check_wrap_up()
@@ -212,6 +233,21 @@ class Agent:
             self._notes.append(wrap_up_note("cost budget", f"${self.budget.run_spent:.2f}",
                                             f"${s.max_cost - self.budget.run_spent:.2f}"))
             self.wrap_up_fired = True
+
+    def _prune_images(self) -> None:
+        """Keep at most MAX_IMAGES images in the history.
+
+        Every call re-sends every image, so they pile up. Pruning rewrites old
+        messages (one cache miss), so it happens in batches: when the count passes
+        MAX_IMAGES, all but the newest KEEP_IMAGES become a short text note.
+        """
+        idx = [i for i, m in enumerate(self.messages) if is_image_message(m)]
+        if len(idx) <= MAX_IMAGES:
+            return
+        for i in idx[:-KEEP_IMAGES]:
+            text = " ".join(p.get("text", "") for p in self.messages[i]["content"] if p.get("type") == "text")
+            self.messages[i] = {"role": "user", "content": f"{text} (image removed from context to save "
+                                                           "space; view it again if you need it)"}
 
     async def compact(self) -> bool:
         """Summarise old history now (the /compact command). Returns False if there was nothing to do."""
@@ -275,7 +311,7 @@ class Agent:
         return completion
 
     def _estimate_next_call(self) -> float:
-        chars = len(json.dumps(self.messages)) + len(json.dumps(self._schemas))
+        chars = prompt_chars(self.messages) + len(json.dumps(self._schemas))
         return estimate_call_cost(chars, self.settings.max_output_tokens, self.settings.price)
 
     async def _run_tools(self, calls: list[ToolCall]) -> list[str]:

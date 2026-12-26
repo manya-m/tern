@@ -167,3 +167,11 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   bench/results/final-v0-infra-failures): Mac sleep (biped-contact-dynamics), OpenRouter credit ran out
   (cad-model), network outage (9 tasks), battery hibernation (shadow-relay). Transcripts not read.
 - 2026-12-25 User approved the whole practice plan (Phase 6 ref 10 trials, 6A 5, 6B up to 2×10 + proposals; ~$6 expected, $25 worst case); stop and ask if practice spend passes $10 (total logged spend $16.08). Spend at approval: $6.08.
+- 2026-12-26 Phase 6 reference started, then STOPPED after 4 trials (bench/results/phase6-preimagefix,
+  kept, counts toward the cap: formal-crypto fail $0.129, freight-dispatch-shift fail $0.048,
+  layout-config-recreation fail/budget $0.453, legacy-utility-triage fail/budget $0.2245).
+  Bug in the new view_image tool: legacy-utility-triage loaded 123 screenshots (21 MB of base64)
+  which stayed in context forever; the pre-call cost estimate counted that base64 as text
+  (≈$0.53 for the images alone) and stopped the run at $0.22 of a $0.50 cap. Fix: estimates count
+  an image as ~1,500 tokens; past 8 images in context, all but the newest 2 become a text note
+  (batched, so one cache miss per 6 images). Reference restarted from scratch on the fixed code.
