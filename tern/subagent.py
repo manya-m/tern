@@ -9,7 +9,7 @@ Sub-agents cannot start sub-agents.
 from __future__ import annotations
 
 import copy
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from .budget import Budget, BudgetExceeded, Usage
@@ -32,10 +32,47 @@ ROLES = {
                 "line numbers, names and values."),
     "worker": ("Carry out the job you were given, then verify it. You can edit files and run commands. "
                "Stay inside the scope of the job."),
+    "verifier": ("Independently check finished work against its task. You can read files, search, and "
+                 "run commands with bash to test the work (run programs, compare outputs, check formats), "
+                 "but do not modify, create or delete anything outside /tmp. Be concrete and skeptical: "
+                 "the agent that did the work believes it is correct, and your job is to find where it "
+                 "is not."),
     "reviewer": ("Review the work described in your job and look for mistakes: unmet requirements, wrong "
                  "paths or formats, bugs, missing edge cases. You can only read files and search. List "
                  "concrete problems with evidence, or say clearly that you found none."),
 }
+
+
+TOOL_ROLES = ("explore", "worker", "reviewer")  # what the task tool offers; "verifier" is the finish gate's
+REVIEW_TOOLS = READ_ONLY_TOOLS + ("bash",)
+REVIEW_STEPS, REVIEW_MAX_COST, REVIEW_SHARE = 30, 0.05, 0.10  # cap: min($0.05, 10% of the run's cap)
+MAX_TASK_CHARS = 30_000
+NO_PROBLEMS = "NO PROBLEMS FOUND"
+REVIEW_JOB = """Check whether this task has really been completed.
+
+THE TASK (exactly as the agent received it):
+{task}
+
+THE AGENT'S CLOSING CLAIM:
+{claim}
+
+List the task's requirements (each path and exact file name, output format, value, command, \
+behaviour and constraint). Check each one yourself with the tools: inspect the files, run the \
+program or tests where you can, and compare actual results with what the task asks for. Do not \
+change anything outside /tmp.
+
+Reply with a numbered list of concrete problems, most important first, each with its evidence \
+(the command you ran and what it showed). If every requirement checks out, reply exactly: \
+""" + NO_PROBLEMS
+
+REVIEW_NOTE = """Before you finish: an independent reviewer (a fresh agent that saw only the task \
+and your closing claim, and checked the work with its own tools) reports:
+
+{header}
+{report}
+
+The reviewer can be wrong, so check each point yourself. Fix every real problem and verify the \
+fix. Then re-read the task once more and reply with a short final answer and no tool calls."""
 
 
 def sub_prompt(parent_prompt: str, role: str) -> str:
@@ -63,55 +100,73 @@ class SubBudget(Budget):
 
 
 def child_settings(parent: Settings, cost_cap: float, time_left: float | None) -> Settings:
-    s = replace(parent, max_cost=cost_cap, time_limit=time_left, finish_gate=False, subagents=False, rlm=False)
+    s = replace(parent, max_cost=cost_cap, time_limit=time_left, finish_gate=False, subagents=False, rlm=False,
+                review_gate=False)
     if parent.sub_model and parent.sub_model != parent.model:
         s.model, s.provider = parent.sub_model, parent.sub_provider
     return s
 
 
+@dataclass
+class SubResult:
+    report: str
+    status: str
+    turns: int
+    cost: float
+    error: str
+
+    def header(self, role: str) -> str:
+        return (f"[{role} sub-agent finished: {self.status}, {self.turns} steps, "
+                f"${self.cost:.4f}{', ' + self.error if self.error else ''}]")
+
+
+async def run_subagent(parent: Agent, role: str, job: str, steps: int, cap: float,
+                       allowed: tuple[str, ...] | None) -> SubResult:
+    """Run a fresh agent on `job` with the parent's tools (optionally only `allowed`) and caps."""
+    from .agent import Agent  # import here: agent.py imports nothing from this module at load time
+
+    tools = [t for t in parent.tools if t.name != "task" and (allowed is None or t.name in allowed)]
+    settings = child_settings(parent.settings, cap, parent.remaining_time())
+    child_ctx = copy.copy(parent.ctx)
+    child_ctx.background_pids = parent.ctx.background_pids  # shared, so the parent cleans them up
+    child = Agent(
+        settings=settings,
+        client=LLMClient(settings),
+        ctx=child_ctx,
+        tools=tools,
+        budget=SubBudget(parent.budget, cap),
+        system_prompt=sub_prompt(parent.system_prompt, role),
+        approver=parent.approver,
+        max_turns=steps,
+    )
+    try:
+        result = await child.run(job)
+    finally:
+        await child.client.aclose()
+    parent.usage.add(child.usage)
+    parent.subagent_runs += 1
+    report = result.final_text.strip()
+    if not report:  # stopped early: fall back to its last words
+        report = next((m["content"] for m in reversed(child.messages)
+                       if m["role"] == "assistant" and m.get("content")), "") or "(no report)"
+    if len(report) > REPORT_CHARS:
+        report = report[:REPORT_CHARS] + " [report truncated]"
+    return SubResult(report, result.status, result.turns, child.usage.cost, result.error)
+
+
 def make_task_tool(parent: Agent) -> Tool:
     async def run(args: dict[str, Any], ctx: ToolContext) -> str:
-        from .agent import Agent  # import here: agent.py imports nothing from this module
-
         role = args.get("type") or "explore"
-        if role not in ROLES:
-            raise ToolError(f"type must be one of {', '.join(ROLES)}")
+        if role not in TOOL_ROLES:
+            raise ToolError(f"type must be one of {', '.join(TOOL_ROLES)}")
         job = str(args.get("prompt") or "").strip()
         if not job:
             raise ToolError("prompt is empty: describe the job and what the report should contain")
         steps = min(int(args.get("max_steps") or DEFAULT_STEPS), MAX_STEPS)
         cap = min(float(args.get("max_cost") or DEFAULT_COST), MAX_COST)
-
         allowed = READ_ONLY_TOOLS if role in ("explore", "reviewer") else None
-        tools = [t for t in parent.tools if t.name != "task" and (allowed is None or t.name in allowed)]
-        settings = child_settings(parent.settings, cap, parent.remaining_time())
-        child_ctx = copy.copy(ctx)
-        child_ctx.background_pids = ctx.background_pids  # shared, so the parent cleans them up
-        child = Agent(
-            settings=settings,
-            client=LLMClient(settings),
-            ctx=child_ctx,
-            tools=tools,
-            budget=SubBudget(parent.budget, cap),
-            system_prompt=sub_prompt(parent.system_prompt, role),
-            approver=parent.approver,
-            max_turns=steps,
-        )
-        try:
-            result = await child.run(job)
-        finally:
-            await child.client.aclose()
-        parent.usage.add(child.usage)
-        parent.subagent_runs += 1
-        report = result.final_text.strip()
-        if not report:  # stopped early: fall back to its last words
-            report = next((m["content"] for m in reversed(child.messages)
-                           if m["role"] == "assistant" and m.get("content")), "") or "(no report)"
-        if len(report) > REPORT_CHARS:
-            report = report[:REPORT_CHARS] + " [report truncated]"
-        header = (f"[{role} sub-agent finished: {result.status}, {result.turns} steps, "
-                  f"${child.usage.cost:.4f}{', ' + result.error if result.error else ''}]")
-        return f"{header}\n{report}"
+        r = await run_subagent(parent, role, job, steps, cap, allowed)
+        return f"{r.header(role)}\n{r.report}"
 
     return Tool(
         "task",
@@ -123,9 +178,27 @@ def make_task_tool(parent: Agent) -> Tool:
         params(
             ["prompt", "type"],
             prompt={"type": "string", "description": "The full job description and what to report"},
-            type={"type": "string", "enum": list(ROLES)},
+            type={"type": "string", "enum": list(TOOL_ROLES)},
             max_steps={"type": "integer", "description": f"Model calls allowed (default {DEFAULT_STEPS}, max {MAX_STEPS})"},
             max_cost={"type": "number", "description": f"USD allowed (default {DEFAULT_COST}, max {MAX_COST})"},
         ),
         run,
     )
+
+
+async def review_gate(parent: Agent, claim: str) -> str | None:
+    """Have a fresh verifier sub-agent check the work. Returns the note for the parent, or None."""
+    task = next((m["content"] for m in parent.messages if m["role"] == "user"
+                 and isinstance(m.get("content"), str)), "")
+    if not task:
+        return None
+    run_cap = parent.settings.max_cost or 0.5
+    cap = min(REVIEW_MAX_COST, REVIEW_SHARE * run_cap)
+    job = REVIEW_JOB.format(task=task[:MAX_TASK_CHARS], claim=(claim or "(no claim given)")[:4000])
+    try:
+        r = await run_subagent(parent, "verifier", job, REVIEW_STEPS, cap, REVIEW_TOOLS)
+    except Exception:  # a reviewer failure must never end the run
+        return None
+    if r.status == "error" or not r.report.strip() or r.report == "(no report)":
+        return None
+    return REVIEW_NOTE.format(header=r.header("verifier"), report=r.report)

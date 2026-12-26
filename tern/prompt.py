@@ -30,6 +30,19 @@ something works without having seen it work.
 - When you are finished, reply without calling any tool. Keep that reply short: what you \
 changed and how you checked it."""
 
+SUBAGENT_RULES = """# Sub-agents
+- You can hand self-contained jobs to fresh sub-agents with the task tool; you get back only their \
+short report, which keeps your own context small and focused.
+- At the start of a task with long instructions, many files or unfamiliar code, send one or more \
+explore sub-agents to read and summarise the material (what exists, where, formats, constraints) \
+before you build anything. Give each a precise question.
+- Use a reviewer sub-agent to check a finished piece of work against its requirements."""
+
+RLM_RULES = """# Large files and outputs
+- For files or outputs too large to read (big logs, data dumps, long test output), use rlm_query \
+with the path and a precise question: a separate model explores the whole file with code and \
+returns only the answer. Prefer grep for simple lookups."""
+
 NOTES_FILES = ("AGENTS.md", "CLAUDE.md")
 MAX_NOTES = 20_000
 

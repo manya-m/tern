@@ -19,7 +19,7 @@ from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
 from .. import __version__
-from ..agent import Events, RunResult, approve_all
+from ..agent import Agent, Events, RunResult, approve_all
 from ..config import BENCH_TRIAL_MAX_USD, Settings
 from ..llm import Completion, ToolCall
 from ..budget import Usage
@@ -83,7 +83,7 @@ class TernAgent(BaseAgent):
 
     def __init__(self, logs_dir: Path, model_name: str | None = None, *args: Any,
                  max_cost: Any = None, time_limit: Any = None, finish_gate: Any = True,
-                 reasoning: Any = None, subagents: Any = False, rlm: Any = False,
+                 reasoning: Any = None, subagents: Any = False, rlm: Any = False, review: Any = False,
                  **kwargs: Any) -> None:
         super().__init__(logs_dir, model_name, *args, **kwargs)
         requested = _float(max_cost) or BENCH_TRIAL_MAX_USD
@@ -92,6 +92,7 @@ class TernAgent(BaseAgent):
         self.finish_gate = str(finish_gate).lower() not in ("false", "0", "no", "off")
         self.subagents = str(subagents).lower() in ("true", "1", "yes", "on")
         self.rlm = str(rlm).lower() in ("true", "1", "yes", "on")
+        self.review = str(review).lower() in ("true", "1", "yes", "on")
         self.reasoning = str(reasoning) if reasoning in ("low", "medium", "high") else None
 
     @staticmethod
@@ -115,6 +116,7 @@ class TernAgent(BaseAgent):
         settings.subagents = self.subagents
         settings.web = False  # web tools are never available in benchmark mode
         settings.rlm = self.rlm
+        settings.review_gate = self.review
         if self.reasoning:
             settings.reasoning = self.reasoning
 
@@ -136,7 +138,7 @@ class TernAgent(BaseAgent):
         try:
             result = await agent.run(instruction)
         finally:
-            self._save(agent.transcript, agent.usage, result, settings, agent.compactions)
+            self._save(agent, result, settings)
             u = agent.usage
             context.n_input_tokens = u.prompt_tokens
             context.n_cache_tokens = u.cached_tokens
@@ -151,9 +153,9 @@ class TernAgent(BaseAgent):
             finally:
                 await agent.client.aclose()
 
-    def _save(self, messages: list[dict[str, Any]], usage: Usage, result: RunResult | None,
-              settings: Settings, compactions: int) -> None:
-        (self.logs_dir / "transcript.json").write_text(json.dumps(messages, indent=1))
+    def _save(self, agent: Agent, result: RunResult | None, settings: Settings) -> None:
+        usage, compactions = agent.usage, agent.compactions
+        (self.logs_dir / "transcript.json").write_text(json.dumps(agent.transcript, indent=1))
         summary = {
             "status": result.status if result else "killed",
             "error": result.error if result else "",
@@ -174,5 +176,8 @@ class TernAgent(BaseAgent):
             "reasoning": settings.reasoning,
             "subagents": settings.subagents,
             "rlm": settings.rlm,
+            "review_gate": settings.review_gate,
+            "subagent_runs": agent.subagent_runs,
+            "review_note": agent.review_note,
         }
         (self.logs_dir / "tern-summary.json").write_text(json.dumps(summary, indent=1))

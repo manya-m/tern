@@ -100,3 +100,68 @@ def test_sub_model_setting(api, settings, workdir, monkeypatch):
     _go(settings, workdir)
     assert api.requests[0]["model"] == settings.model
     assert api.requests[1]["model"] == "cheap/model" and "provider" not in api.requests[1]
+
+
+def test_review_gate_runs_a_verifier_and_passes_its_report_back(api, settings, workdir):
+    settings.review_gate = True
+    settings.finish_gate = True
+    settings.max_cost = 0.5
+    api.queue(
+        text_reply("Done: wrote out.txt."),                       # parent claims done
+        tool_reply(("v1", "bash", {"command": "ls"})),           # verifier checks
+        text_reply("1. out.txt does not exist (ls shows nothing)."),  # verifier report
+        tool_reply(("p1", "write_file", {"path": "out.txt", "content": "x"})),  # parent fixes
+        text_reply("Fixed: out.txt now exists."),               # parent final
+    )
+    agent, result = _go(settings, workdir, task="Create out.txt.")
+    assert result.status == "done" and result.final_text == "Fixed: out.txt now exists."
+    verifier = api.requests[1]
+    assert [t["function"]["name"] for t in verifier["tools"]] == ["read_file", "grep", "find_files", "bash"]
+    job = verifier["messages"][1]["content"]
+    assert "Create out.txt." in job and "Done: wrote out.txt." in job
+    note = api.requests[3]["messages"][-1]["content"]
+    assert note.startswith("Before you finish: an independent reviewer")
+    assert "[verifier sub-agent finished: done, 2 steps" in note and "out.txt does not exist" in note
+    assert agent.subagent_runs == 1 and (workdir / "out.txt").exists()
+    # the verifier's cost cap is min($0.05, 10% of the run cap)
+    from tern.subagent import REVIEW_MAX_COST
+    assert REVIEW_MAX_COST == 0.05
+
+
+def test_review_gate_falls_back_to_self_check_when_reviewer_fails(api, settings, workdir):
+    from tern.nudges import FINISH_GATE
+    settings.finish_gate = True
+
+    async def broken(agent, claim):
+        return None
+
+    async def go():
+        from tern.session import build_agent
+        agent = await build_agent(settings, cwd=str(workdir))
+        agent.reviewer = broken
+        try:
+            return await agent.run("task")
+        finally:
+            await agent.client.aclose()
+
+    api.queue(text_reply("done"), text_reply("really done"))
+    run(go())
+    assert api.requests[1]["messages"][-1]["content"] == FINISH_GATE
+
+
+def test_prompt_rules_and_rlm_hint_follow_settings(api, settings, workdir):
+    settings.subagents = True
+    settings.rlm = True
+    api.queue(tool_reply(("c1", "bash", {"command": "seq 1 20000"})), text_reply("ok"))
+    _go(settings, workdir)
+    system = api.requests[0]["messages"][0]["content"]
+    assert "# Sub-agents" in system and "# Large files and outputs" in system
+    trimmed = api.requests[1]["messages"][-1]["content"]
+    assert "characters omitted" in trimmed and "call rlm_query with path=" in trimmed
+
+
+def test_no_rules_or_hint_when_off(api, settings, workdir):
+    api.queue(tool_reply(("c1", "bash", {"command": "seq 1 20000"})), text_reply("ok"))
+    _go(settings, workdir)
+    assert "# Sub-agents" not in api.requests[0]["messages"][0]["content"]
+    assert "rlm_query" not in api.requests[1]["messages"][-1]["content"]

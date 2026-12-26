@@ -178,3 +178,18 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
 - 2026-12-27 Phase 6 reference (fixed code, compare set, 2 passes): phase6-ref-a 0/5 $1.6604,
   phase6-ref-b 0/5 $1.5492 → 0/10, $3.21, $0.321/trial. All trials ended "done" except 2 budget
   (layout-config-recreation, vllm-deepseek-streaming in ref-b). Practice trials used: 21/60. Total spend $10.15.
+- 2026-12-27 6A, first attempt stopped after 2 trials (bench/results/phase6a-tools-offered, kept:
+  formal-crypto fail $0.293, freight-dispatch-shift fail $0.114). With task + rlm_query merely
+  offered, the model never called either. User wants sub-agents and RLM as main features, so they
+  are now built into how tern works (all switchable, off by default until measured):
+  1. Review gate (TERN_REVIEW_GATE / --ak review=true): at the first "done", a fresh verifier
+     sub-agent (read-only tools + bash, told not to touch anything outside /tmp) checks the work
+     against the original task and the closing claim; cap min($0.05, 10% of run cap), 30 steps.
+     Its report replaces the self-check text; falls back to the self-check if the reviewer fails.
+     Targets the observed failure mode: all 10 reference trials ended "done, verified" yet failed.
+  2. RLM hint: when output is trimmed and rlm_query is on, the note names rlm_query + saved path.
+  3. System-prompt rules for when to use explore/reviewer sub-agents and rlm_query (fixed per run,
+     so caching is unaffected).
+  The Docker test caught a NameError in the new summary fields that would have crashed every
+  trial; fixed. Live check (primes task, $0.01): verifier ran and reported no problems. 114 offline
+  tests + Docker test pass.

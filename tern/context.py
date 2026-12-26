@@ -36,7 +36,8 @@ Be specific and complete; use exact names. Stay under 1500 words."""
 SUMMARY_HEADER = "[Summary of earlier work in this session, written by you before the older messages were removed]\n\n"
 
 
-async def trim_tool_output(result: str, ctx: ToolContext, tool_name: str, n: int) -> str:
+async def trim_tool_output(result: str, ctx: ToolContext, tool_name: str, n: int,
+                           rlm: bool = False) -> str:
     """Return `result`, or its head and tail with a pointer to the full text."""
     if len(result) <= TRIM_LIMIT:
         return result
@@ -48,6 +49,9 @@ async def trim_tool_output(result: str, ctx: ToolContext, tool_name: str, n: int
         try:
             await ctx.write_bytes(path, result[:MAX_SAVED].encode())
             where = f"The full output ({len(result)} characters) is saved at {path}; use read_file with offset/limit or grep on it."
+            if rlm:
+                where += (f" To get an answer that needs the whole text (counts, patterns, what went "
+                          f"wrong), call rlm_query with path={path} and your question.")
         except Exception as e:  # saving is best effort; trimming still happens
             where = f"(Saving the full output failed: {e}.)"
     return f"{result[:TRIM_HEAD]}\n\n[... {omitted} characters omitted. {where}]\n\n{result[-TRIM_TAIL:]}"

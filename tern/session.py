@@ -28,8 +28,15 @@ async def build_agent(settings: Settings, *, cwd: str | None = None, exec: Exec 
     exec = exec or LocalExec(cwd)
     state_dir = state_dir or tempfile.mkdtemp(prefix="tern-")
     ctx = ToolContext(exec=exec, cwd=cwd, state_dir=state_dir)
+    from .prompt import RLM_RULES, SUBAGENT_RULES
+
+    extra_parts = [extra_instructions] if extra_instructions else []
+    if settings.subagents:
+        extra_parts.append(SUBAGENT_RULES)
+    if settings.rlm:
+        extra_parts.append(RLM_RULES)
     system_prompt = build_system_prompt(await gather_environment(ctx), await read_project_notes(ctx),
-                                        extra_instructions)
+                                        "\n\n".join(extra_parts) or None)
     agent = Agent(
         settings=settings,
         client=LLMClient(settings),
@@ -57,6 +64,10 @@ async def build_agent(settings: Settings, *, cwd: str | None = None, exec: Exec 
         extra.append(make_rlm_tool(agent))
     for tool in extra:
         agent.add_tool(tool)
+    if settings.review_gate:
+        from .subagent import review_gate
+
+        agent.reviewer = review_gate
     if tool_wrapper is not None:
         agent.tools = [tool_wrapper(t) for t in agent.tools]
         agent._by_name = {t.name: t for t in agent.tools}

@@ -123,6 +123,9 @@ class Agent:
         self.gate_fired = False
         self.wrap_up_fired = False
         self.plan_mode = False
+        # called once when the model first says it is done (finish gate); returns the note to send
+        self.reviewer: Callable[[Agent, str], Awaitable[str | None]] | None = None
+        self.review_note: str | None = None
         self.undo_enabled = False  # the REPL turns this on; benchmark runs skip the extra reads
         self.checkpoints: list[Checkpoint] = []
         self._by_name = {t.name: t for t in self.tools}
@@ -197,7 +200,10 @@ class Agent:
                     final = completion.content
                     break
                 gate_open = self.gate_fired = True
-                self._append({"role": "user", "content": FINISH_GATE})
+                note = None
+                if self.reviewer is not None:
+                    note = self.review_note = await self.reviewer(self, completion.content or "")
+                self._append({"role": "user", "content": note or FINISH_GATE})
                 continue
             results = await self._run_tools(completion.tool_calls)
             for call, result in zip(completion.tool_calls, results):
@@ -359,7 +365,8 @@ class Agent:
                     await self._snapshot(tool, args)
                 result = await tool.run(args, self.ctx)
                 self._tool_calls_run += 1
-                result = await trim_tool_output(result, self.ctx, tool.name, self._tool_calls_run)
+                result = await trim_tool_output(result, self.ctx, tool.name, self._tool_calls_run,
+                                                rlm="rlm_query" in self._by_name)
         except ToolError as e:
             result = f"Error: {e}"
         except KeyError as e:

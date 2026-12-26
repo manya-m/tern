@@ -92,6 +92,7 @@ class Settings:
     max_output_tokens: int = 16_000
     subagents: bool = False  # the `task` tool
     rlm: bool = False  # the `rlm_query` tool
+    review_gate: bool = False  # finish gate uses an independent verifier sub-agent
     web: bool = False  # web_search / web_fetch; the CLI turns it on, benchmark runs never do
     firecrawl_key: str | None = field(default=None, repr=False)
     sub_model: str | None = None  # model for sub-agents; None = the main model
@@ -117,6 +118,7 @@ class Settings:
             reasoning=env.get("TERN_REASONING") or None,
             subagents=env.get("TERN_SUBAGENTS", "") == "1",
             rlm=env.get("TERN_RLM", "") == "1",
+            review_gate=env.get("TERN_REVIEW_GATE", "") == "1",
             firecrawl_key=env.get("FIRECRAWL_API_KEY") or None,
             sub_model=env.get("TERN_SUB_MODEL") or None,
             sub_provider=env.get("TERN_SUB_PROVIDER", ""),
