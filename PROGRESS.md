@@ -224,3 +224,9 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   74 steps); tern called `task` only twice in 10 trials (both failed) and rlm_query never, so the gain
   is from the review gate, not from the model choosing sub-agents/RLM. Small sample (2/10 vs 0/10):
   reported as such. Spend $15.37; practice trials 39/60.
+- 2026-12-28 Merged Step 8 (task tool: description + prompt; default sub-agent = fresh copy of the
+  parent with the same system prompt and all tools but `task`; auto-approves; returns its final text).
+  The review gate keeps the parent's approval rules (nobody approved it; headless without --yes it
+  cannot run bash). Docker test now passes --ak review=false (it tests plumbing with a scripted
+  model). 120 offline tests + Docker test pass. Note: the 6A runs used the task tool before Step 8;
+  it was called in 2 of 10 trials.

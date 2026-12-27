@@ -33,6 +33,8 @@ def test_adapter_runs_tools_in_container(api, tmp_path, monkeypatch):
     harbor = str(Path(sys.executable).parent / "harbor")
     proc = subprocess.run(
         [harbor, "run", "-p", str(TASK), "--agent", "tern.bench.harbor_agent:TernAgent",
+         # this test checks the container plumbing with a scripted model, so no reviewer sub-agent
+         "--ak", "review=false",
          "-o", str(tmp_path), "--job-name", "hello", "-n", "1", "-y", "-q"],
         env=env, capture_output=True, text=True, timeout=600,
     )

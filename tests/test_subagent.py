@@ -238,3 +238,30 @@ def test_task_requires_a_description(api, settings, workdir):
     api.queue(tool_reply(("p1", "task", {"prompt": "x"})), text_reply("ok"))
     _go(settings, workdir)
     assert "description is empty" in api.requests[1]["messages"][-1]["content"]
+
+
+def test_review_gate_keeps_the_parent_approval_rules(api, settings, workdir):
+    """Nobody approved the reviewer, so without --yes its bash calls are declined."""
+    settings.review_gate = True
+    settings.finish_gate = True
+    settings.max_cost = 0.5
+
+    async def read_only_human(tool, args):
+        return False  # declines every non-read-only call
+
+    api.queue(text_reply("Done."),
+              tool_reply(("v1", "bash", {"command": "touch reviewer_was_here"})),  # reviewer tries bash
+              text_reply("1. Could not run checks."),
+              text_reply("Final."))
+
+    async def go():
+        from tern.session import build_agent
+        agent = await build_agent(settings, cwd=str(workdir), approver=read_only_human)
+        try:
+            return await agent.run("task")
+        finally:
+            await agent.client.aclose()
+
+    run(go())
+    assert not (workdir / "reviewer_was_here").exists()
+    assert "Not approved" in api.requests[2]["messages"][-1]["content"]

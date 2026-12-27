@@ -80,3 +80,12 @@ def test_report_tables_and_chart_come_from_result_files(tmp_path, monkeypatch):
     assert "| a | ✅ $0.100 |" in report.per_task_table(["final-x"])
     report.svg_chart([("final-x", 0.2, 0.5)], tmp_path / "c.svg")
     assert "<circle" in (tmp_path / "c.svg").read_text()
+
+
+def test_benchmark_defaults_turn_on_subagents_rlm_and_review():
+    import inspect
+    from tern.bench.harbor_agent import TernAgent
+    sig = inspect.signature(TernAgent.__init__)
+    assert sig.parameters["subagents"].default is True
+    assert sig.parameters["rlm"].default is True
+    assert sig.parameters["review"].default is True

@@ -121,7 +121,7 @@ class SubResult:
 
 
 async def run_subagent(parent: Agent, role: str, job: str, steps: int, cap: float,
-                       allowed: tuple[str, ...] | None) -> SubResult:
+                       allowed: tuple[str, ...] | None, auto_approve: bool = True) -> SubResult:
     """Run a fresh agent on `job` with the parent's tools (optionally only `allowed`) and caps."""
     from .agent import Agent, approve_all  # import here: agent.py imports nothing from this module at load time
 
@@ -138,7 +138,9 @@ async def run_subagent(parent: Agent, role: str, job: str, steps: int, cap: floa
         budget=SubBudget(parent.budget, cap),
         # "general" is a plain copy of the parent: the very same system prompt
         system_prompt=parent.system_prompt if role == "general" else sub_prompt(parent.system_prompt, role),
-        approver=approve_all,  # the human already approved the task call that started this agent
+        # a task-tool sub-agent auto-approves: the human already approved the task call that started
+        # it. The review gate starts on its own, so it keeps the parent's approval rules.
+        approver=approve_all if auto_approve else parent.approver,
         max_turns=steps,
     )
     try:
@@ -227,7 +229,7 @@ async def review_gate(parent: Agent, claim: str) -> str | None:
     cap = min(REVIEW_MAX_COST, REVIEW_SHARE * run_cap)
     job = REVIEW_JOB.format(task=task[:MAX_TASK_CHARS], claim=(claim or "(no claim given)")[:4000])
     try:
-        r = await run_subagent(parent, "verifier", job, REVIEW_STEPS, cap, REVIEW_TOOLS)
+        r = await run_subagent(parent, "verifier", job, REVIEW_STEPS, cap, REVIEW_TOOLS, auto_approve=False)
     except Exception as e:  # a reviewer failure must never end the run
         parent.review_outcome = f"reviewer crashed: {type(e).__name__}: {e}"
         return None
