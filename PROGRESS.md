@@ -208,3 +208,10 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   Per the plan's rule ("turn off by default anything that doesn't help"), these stay OFF by default
   in benchmark mode for now. Practice trials used 29/60. Spend $12.71.
 - 2026-12-27 User chose to test a longer reviewer (80 steps, cap min($0.08, 16% of run cap)) on the compare set ×1, and approved total spend up to $20 (was $16.08). Spend now $12.71.
+- 2026-12-28 6A longer reviewer (phase6a-review80: subagents + rlm + review gate with 80 steps,
+  cap min($0.08, 16%)): **1/5** (formal-crypto PASS $0.463), $1.6282, $0.326/trial. Reference 0/10
+  ($0.321); 30-step version 0/5 ($0.309). Verifier: 80 steps/$0.061 (formal-crypto), 9 steps/done
+  (freight), 80 steps (legacy), not reached on the 2 budget-stopped tasks. First pass on the
+  compare set in 16 trials, but one pass in 5 is not yet evidence. Spend $14.34; practice trials 34/60.
+  Step 8 (task tool spec from the user) is on branch step8-spawn-tool, not merged yet so the
+  6A runs stay on one code version.

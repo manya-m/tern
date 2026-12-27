@@ -1,0 +1,20 @@
+{
+  "task": "legacy-utility-triage",
+  "split": "practice",
+  "wall_sec": 4322.2,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.14672229000000006,
+  "prompt_tokens": 15079942,
+  "cached_tokens": 14568960,
+  "completion_tokens": 288484,
+  "calls": 262,
+  "turns": 181,
+  "agent_sec": 4282.771050125128,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/phase6a-review80/legacy-utility-triage/legacy-utility-triage__YopwSm2"
+}
