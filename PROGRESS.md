@@ -215,3 +215,4 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   compare set in 16 trials, but one pass in 5 is not yet evidence. Spend $14.34; practice trials 34/60.
   Step 8 (task tool spec from the user) is on branch step8-spawn-tool, not merged yet so the
   6A runs stay on one code version.
+- 2026-12-27 User chose to repeat the 80-step reviewer run once (phase6a-review80-b) for a 2×5 sample matching the reference; Step 8 merge after.
