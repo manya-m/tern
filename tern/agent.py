@@ -126,6 +126,7 @@ class Agent:
         # called once when the model first says it is done (finish gate); returns the note to send
         self.reviewer: Callable[[Agent, str], Awaitable[str | None]] | None = None
         self.review_note: str | None = None
+        self.review_outcome = ""  # what happened at the review gate, for run summaries
         self.undo_enabled = False  # the REPL turns this on; benchmark runs skip the extra reads
         self.checkpoints: list[Checkpoint] = []
         self._by_name = {t.name: t for t in self.tools}

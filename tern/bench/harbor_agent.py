@@ -178,6 +178,7 @@ class TernAgent(BaseAgent):
             "rlm": settings.rlm,
             "review_gate": settings.review_gate,
             "subagent_runs": agent.subagent_runs,
+            "review_outcome": agent.review_outcome,
             "review_note": agent.review_note,
         }
         (self.logs_dir / "tern-summary.json").write_text(json.dumps(summary, indent=1))

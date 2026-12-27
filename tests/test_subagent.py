@@ -74,12 +74,14 @@ def test_subagent_cost_cap_and_parent_cap(api, settings, workdir):
         tool_reply(("p1", "task", {"type": "explore", "prompt": "look around", "max_cost": 0.03})),
         # each sub-agent call costs $0.02: after two ($0.04 > $0.03) it must stop
         *[tool_reply((f"s{i}", "find_files", {"pattern": "*"}), usage=expensive) for i in range(2)],
+        text_reply("partial: found 3 files"),  # forced report after the cap
         text_reply("parent done"),
     )
     agent, result = _go(settings, workdir)
-    assert len(api.requests) == 4
+    assert len(api.requests) == 5 and api.requests[3]["tool_choice"] == "none"
     report = next(m["content"] for m in api.requests[-1]["messages"] if m.get("tool_call_id") == "p1")
     assert "budget" in report.split("]")[0] and "sub-agent cost cap $0.03" in report
+    assert "partial: found 3 files" in report
     assert agent.budget.run_spent <= 0.5 and result.status == "done"
 
 
@@ -165,3 +167,28 @@ def test_no_rules_or_hint_when_off(api, settings, workdir):
     _go(settings, workdir)
     assert "# Sub-agents" not in api.requests[0]["messages"][0]["content"]
     assert "rlm_query" not in api.requests[1]["messages"][-1]["content"]
+
+
+def test_subagent_cut_off_by_its_limit_still_reports(api, settings, workdir):
+    settings.review_gate = True
+    settings.finish_gate = True
+    settings.max_cost = 0.5
+    from tern import subagent
+    api.queue(
+        text_reply("Done."),
+        *[tool_reply((f"v{i}", "find_files", {"pattern": "*"})) for i in range(3)],  # verifier, 3 steps
+        text_reply("1. Could not confirm the output format (ran out of steps)."),  # forced report
+        text_reply("Checked; final."),
+    )
+    old = subagent.REVIEW_STEPS
+    subagent.REVIEW_STEPS = 3
+    try:
+        agent, result = _go(settings, workdir, task="Do the thing.")
+    finally:
+        subagent.REVIEW_STEPS = old
+    report_req = api.requests[4]
+    assert report_req["tool_choice"] == "none"
+    assert "reached your step, time or cost limit" in report_req["messages"][-1]["content"]
+    note = api.requests[5]["messages"][-1]["content"]
+    assert "max_turns" in note and "Could not confirm the output format" in note
+    assert agent.review_outcome.startswith("[verifier sub-agent finished: max_turns, 3 steps")

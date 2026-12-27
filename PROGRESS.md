@@ -193,3 +193,9 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   The Docker test caught a NameError in the new summary fields that would have crashed every
   trial; fixed. Live check (primes task, $0.01): verifier ran and reported no problems. 114 offline
   tests + Docker test pass.
+- 2026-12-27 6A integrated run stopped after 1 trial (bench/results/phase6a-integrated-noreport, kept:
+  formal-crypto fail $0.372). The review gate ran a verifier but silently fell back to the self-check:
+  the verifier most likely hit its 30-step/$0.05 limit and produced no text (a direct live check of
+  review_gate worked and caught a real bug for $0.0003). Fix: a sub-agent stopped by a limit gets one
+  final no-tools call to report what it found; the gate's outcome is now always in tern-summary.json
+  (review_outcome). Restarting 6A on this code. 115 offline tests + Docker test pass.

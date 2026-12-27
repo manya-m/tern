@@ -141,17 +141,40 @@ async def run_subagent(parent: Agent, role: str, job: str, steps: int, cap: floa
     )
     try:
         result = await child.run(job)
+        report = result.final_text.strip()
+        if not report and result.status in ("budget", "max_turns", "time"):
+            report = await final_report(child)
     finally:
         await child.client.aclose()
     parent.usage.add(child.usage)
     parent.subagent_runs += 1
-    report = result.final_text.strip()
-    if not report:  # stopped early: fall back to its last words
+    if not report:  # still nothing: fall back to its last words
         report = next((m["content"] for m in reversed(child.messages)
                        if m["role"] == "assistant" and m.get("content")), "") or "(no report)"
     if len(report) > REPORT_CHARS:
         report = report[:REPORT_CHARS] + " [report truncated]"
     return SubResult(report, result.status, result.turns, child.usage.cost, result.error)
+
+
+LIMIT_REPORT = ("You have reached your step, time or cost limit, so stop investigating now. Reply with "
+                "your report of what you found so far, in the format you were asked for. Say which "
+                "checks you did not get to. No tool calls.")
+
+
+async def final_report(child: Agent) -> str:
+    """One last call with tools disabled, so a sub-agent cut off by its limits still reports.
+
+    It is recorded against the budget but not checked, so it may go slightly over the cap;
+    the history is a cache hit, so it costs about one short completion.
+    """
+    try:
+        completion = await child.client.complete([*child.messages, {"role": "user", "content": LIMIT_REPORT}],
+                                                 child._schemas, tool_choice="none")
+    except Exception:
+        return ""
+    child.usage.add(completion.usage)
+    child.budget.record(child.run_id, child.settings.model, child.settings.provider, completion.usage)
+    return completion.content.strip()
 
 
 def make_task_tool(parent: Agent) -> Tool:
@@ -197,8 +220,11 @@ async def review_gate(parent: Agent, claim: str) -> str | None:
     job = REVIEW_JOB.format(task=task[:MAX_TASK_CHARS], claim=(claim or "(no claim given)")[:4000])
     try:
         r = await run_subagent(parent, "verifier", job, REVIEW_STEPS, cap, REVIEW_TOOLS)
-    except Exception:  # a reviewer failure must never end the run
+    except Exception as e:  # a reviewer failure must never end the run
+        parent.review_outcome = f"reviewer crashed: {type(e).__name__}: {e}"
         return None
+    parent.review_outcome = r.header("verifier")
     if r.status == "error" or not r.report.strip() or r.report == "(no report)":
+        parent.review_outcome += " (no usable report; fell back to self-check)"
         return None
     return REVIEW_NOTE.format(header=r.header("verifier"), report=r.report)
