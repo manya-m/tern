@@ -26,7 +26,7 @@ def test_explore_subagent_reads_and_reports(api, settings, workdir):
     settings.subagents = True
     (workdir / "config.ini").write_text("port = 8123\n")
     api.queue(
-        tool_reply(("p1", "task", {"type": "explore", "prompt": "Find the configured port."})),
+        tool_reply(("p1", "task", {"description": "sub job", "type": "explore", "prompt": "Find the configured port."})),
         tool_reply(("s1", "read_file", {"path": "config.ini"})),  # sub-agent
         text_reply("The port is 8123 (config.ini line 1)."),  # sub-agent report
         text_reply("Port is 8123."),  # parent
@@ -43,8 +43,7 @@ def test_explore_subagent_reads_and_reports(api, settings, workdir):
     assert child_req["messages"][1] == {"role": "user", "content": "Find the configured port."}
 
     report = api.requests[3]["messages"][-1]["content"]
-    assert report.startswith("[explore sub-agent finished: done, 2 steps, $0.0002")
-    assert "The port is 8123" in report
+    assert report == "The port is 8123 (config.ini line 1)."  # the sub-agent's final text, as is
     # parent context holds only the report, not the sub-agent's file read
     assert all("port = 8123" not in str(m.get("content")) for m in api.requests[3]["messages"])
     assert result.usage.calls == 4 and abs(result.usage.cost - 0.0004) < 1e-9
@@ -54,7 +53,7 @@ def test_explore_subagent_reads_and_reports(api, settings, workdir):
 def test_worker_subagent_can_edit_but_not_spawn(api, settings, workdir):
     settings.subagents = True
     api.queue(
-        tool_reply(("p1", "task", {"type": "worker", "prompt": "Create out.txt containing hi."})),
+        tool_reply(("p1", "task", {"description": "sub job", "type": "worker", "prompt": "Create out.txt containing hi."})),
         tool_reply(("s1", "write_file", {"path": "out.txt", "content": "hi"})),
         text_reply("Created out.txt."),
         text_reply("Done."),
@@ -71,7 +70,7 @@ def test_subagent_cost_cap_and_parent_cap(api, settings, workdir):
     settings.max_output_tokens = 100
     expensive = default_usage(cost=0.02)
     api.queue(
-        tool_reply(("p1", "task", {"type": "explore", "prompt": "look around", "max_cost": 0.03})),
+        tool_reply(("p1", "task", {"description": "sub job", "type": "explore", "prompt": "look around", "max_cost": 0.03})),
         # each sub-agent call costs $0.02: after two ($0.04 > $0.03) it must stop
         *[tool_reply((f"s{i}", "find_files", {"pattern": "*"}), usage=expensive) for i in range(2)],
         text_reply("partial: found 3 files"),  # forced report after the cap
@@ -87,9 +86,9 @@ def test_subagent_cost_cap_and_parent_cap(api, settings, workdir):
 
 def test_subagent_errors_are_reported(api, settings, workdir):
     settings.subagents = True
-    api.queue(tool_reply(("p1", "task", {"type": "boss", "prompt": "x"})), text_reply("ok"))
+    api.queue(tool_reply(("p1", "task", {"description": "sub job", "type": "boss", "prompt": "x"})), text_reply("ok"))
     _go(settings, workdir)
-    assert "type must be one of explore, worker, reviewer" in api.requests[1]["messages"][-1]["content"]
+    assert "type must be one of general, explore, worker, reviewer" in api.requests[1]["messages"][-1]["content"]
 
 
 def test_sub_model_setting(api, settings, workdir, monkeypatch):
@@ -97,7 +96,7 @@ def test_sub_model_setting(api, settings, workdir, monkeypatch):
     monkeypatch.setitem(config.PRICES, ("cheap/model", ""), config.Price(0.01, 0.02, 0.001))
     settings.subagents = True
     settings.sub_model = "cheap/model"
-    api.queue(tool_reply(("p1", "task", {"type": "explore", "prompt": "x"})),
+    api.queue(tool_reply(("p1", "task", {"description": "sub job", "type": "explore", "prompt": "x"})),
               text_reply("report"), text_reply("ok"))
     _go(settings, workdir)
     assert api.requests[0]["model"] == settings.model
@@ -192,3 +191,50 @@ def test_subagent_cut_off_by_its_limit_still_reports(api, settings, workdir):
     note = api.requests[5]["messages"][-1]["content"]
     assert "max_turns" in note and "Could not confirm the output format" in note
     assert agent.review_outcome.startswith("[verifier sub-agent finished: max_turns, 3 steps")
+
+
+
+def test_default_task_is_a_fresh_copy_of_the_parent_and_auto_approves(api, settings, workdir):
+    """Step 8: same system prompt, same tools minus `task`, empty history, auto-approve, final text back."""
+    settings.subagents = True
+    asked: list[str] = []
+
+    async def deny_writes(tool, args):  # the human approves the task call, but denies everything else
+        asked.append(tool.name)
+        return tool.name == "task"
+
+    api.queue(
+        tool_reply(("p1", "task", {"description": "write a file", "prompt": "Create out.txt with hi."})),
+        tool_reply(("s1", "write_file", {"path": "out.txt", "content": "hi"})),  # sub-agent
+        text_reply("Created out.txt containing hi."),                           # sub-agent final text
+        text_reply("ok"),
+    )
+
+    async def go():
+        from tern.session import build_agent
+        agent = await build_agent(settings, cwd=str(workdir), approver=deny_writes)
+        try:
+            return agent, await agent.run("delegate it")
+        finally:
+            await agent.client.aclose()
+
+    agent, _ = run(go())
+    parent_req, child_req = api.requests[0], api.requests[1]
+    parent_tools = [t["function"]["name"] for t in parent_req["tools"]]
+    child_tools = [t["function"]["name"] for t in child_req["tools"]]
+    assert child_tools == [n for n in parent_tools if n != "task"]  # everything except itself
+    assert child_req["messages"][0] == parent_req["messages"][0]     # the same system prompt
+    assert child_req["messages"][1:] == [{"role": "user", "content": "Create out.txt with hi."}]  # fresh
+    assert (workdir / "out.txt").read_text() == "hi"                 # auto-approved inside
+    assert asked == ["task"]                                         # only the spawn was asked about
+    assert api.requests[3]["messages"][-1]["content"] == "Created out.txt containing hi."
+    task_tool = next(t for t in agent.tools if t.name == "task")
+    assert not task_tool.read_only
+    assert task_tool.parameters["required"] == ["description", "prompt"]
+
+
+def test_task_requires_a_description(api, settings, workdir):
+    settings.subagents = True
+    api.queue(tool_reply(("p1", "task", {"prompt": "x"})), text_reply("ok"))
+    _go(settings, workdir)
+    assert "description is empty" in api.requests[1]["messages"][-1]["content"]

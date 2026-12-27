@@ -43,7 +43,7 @@ ROLES = {
 }
 
 
-TOOL_ROLES = ("explore", "worker", "reviewer")  # what the task tool offers; "verifier" is the finish gate's
+TOOL_ROLES = ("general", "explore", "worker", "reviewer")  # what the task tool offers; "verifier" is the gate's
 REVIEW_TOOLS = READ_ONLY_TOOLS + ("bash",)
 REVIEW_STEPS, REVIEW_MAX_COST, REVIEW_SHARE = 80, 0.08, 0.16  # cap: min($0.08, 16% of the run's cap)
 MAX_TASK_CHARS = 30_000
@@ -123,8 +123,9 @@ class SubResult:
 async def run_subagent(parent: Agent, role: str, job: str, steps: int, cap: float,
                        allowed: tuple[str, ...] | None) -> SubResult:
     """Run a fresh agent on `job` with the parent's tools (optionally only `allowed`) and caps."""
-    from .agent import Agent  # import here: agent.py imports nothing from this module at load time
+    from .agent import Agent, approve_all  # import here: agent.py imports nothing from this module at load time
 
+    # never the spawn tool itself, so sub-agents cannot start sub-agents (no recursion)
     tools = [t for t in parent.tools if t.name != "task" and (allowed is None or t.name in allowed)]
     settings = child_settings(parent.settings, cap, parent.remaining_time())
     child_ctx = copy.copy(parent.ctx)
@@ -135,8 +136,9 @@ async def run_subagent(parent: Agent, role: str, job: str, steps: int, cap: floa
         ctx=child_ctx,
         tools=tools,
         budget=SubBudget(parent.budget, cap),
-        system_prompt=sub_prompt(parent.system_prompt, role),
-        approver=parent.approver,
+        # "general" is a plain copy of the parent: the very same system prompt
+        system_prompt=parent.system_prompt if role == "general" else sub_prompt(parent.system_prompt, role),
+        approver=approve_all,  # the human already approved the task call that started this agent
         max_turns=steps,
     )
     try:
@@ -179,9 +181,11 @@ async def final_report(child: Agent) -> str:
 
 def make_task_tool(parent: Agent) -> Tool:
     async def run(args: dict[str, Any], ctx: ToolContext) -> str:
-        role = args.get("type") or "explore"
+        role = args.get("type") or "general"
         if role not in TOOL_ROLES:
             raise ToolError(f"type must be one of {', '.join(TOOL_ROLES)}")
+        if not str(args.get("description") or "").strip():
+            raise ToolError("description is empty: give the job a short (3-5 word) label")
         job = str(args.get("prompt") or "").strip()
         if not job:
             raise ToolError("prompt is empty: describe the job and what the report should contain")
@@ -189,17 +193,21 @@ def make_task_tool(parent: Agent) -> Tool:
         cap = min(float(args.get("max_cost") or DEFAULT_COST), MAX_COST)
         allowed = READ_ONLY_TOOLS if role in ("explore", "reviewer") else None
         r = await run_subagent(parent, role, job, steps, cap, allowed)
-        return f"{r.header(role)}\n{r.report}"
+        if r.status == "done":
+            return r.report  # the sub-agent's final text
+        return f"{r.header(role)}\n{r.report}"  # stopped early: say why, then what it had
 
     return Tool(
         "task",
-        "Start a fresh sub-agent for a self-contained job and get back only its short report. "
-        "It does not see this conversation, so give it everything it needs in `prompt`. Types: "
-        "explore (read-only: find files, read code, answer questions), worker (can edit and run "
-        "commands: do one well-defined piece of work), reviewer (read-only: check finished work "
-        "against the requirements). Use it to keep large investigations out of your own context.",
+        "Start a fresh sub-agent for a self-contained job and get back its final reply. It starts "
+        "with an empty history (it does not see this conversation), so give it everything it needs "
+        "in `prompt`. By default it has your tools (except this one) and runs without asking for "
+        "approval. Optional types: explore (read-only: find files, read code, answer questions), "
+        "worker (can edit and run commands), reviewer (read-only: check finished work against the "
+        "requirements). Use it to keep large investigations out of your own context.",
         params(
-            ["prompt", "type"],
+            ["description", "prompt"],
+            description={"type": "string", "description": "A short (3-5 word) label for the job"},
             prompt={"type": "string", "description": "The full job description and what to report"},
             type={"type": "string", "enum": list(TOOL_ROLES)},
             max_steps={"type": "integer", "description": f"Model calls allowed (default {DEFAULT_STEPS}, max {MAX_STEPS})"},
