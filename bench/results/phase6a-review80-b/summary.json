@@ -1,0 +1,23 @@
+{
+  "n_tasks": 5,
+  "passed": 1,
+  "pass_rate": 0.2,
+  "total_cost_usd": 1.0334,
+  "mean_cost_usd": 0.2067,
+  "prompt_tokens": 135828517,
+  "cached_tokens": 131354112,
+  "completion_tokens": 1669334,
+  "cache_hit_rate": 0.9671,
+  "mean_wall_sec": 3489.6,
+  "statuses": {
+    "done": 4,
+    "budget": 1
+  },
+  "tasks": {
+    "formal-crypto": false,
+    "freight-dispatch-shift": false,
+    "layout-config-recreation": false,
+    "legacy-utility-triage": true,
+    "vllm-deepseek-streaming": false
+  }
+}

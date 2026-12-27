@@ -83,7 +83,7 @@ class TernAgent(BaseAgent):
 
     def __init__(self, logs_dir: Path, model_name: str | None = None, *args: Any,
                  max_cost: Any = None, time_limit: Any = None, finish_gate: Any = True,
-                 reasoning: Any = None, subagents: Any = False, rlm: Any = False, review: Any = False,
+                 reasoning: Any = None, subagents: Any = True, rlm: Any = True, review: Any = True,
                  **kwargs: Any) -> None:
         super().__init__(logs_dir, model_name, *args, **kwargs)
         requested = _float(max_cost) or BENCH_TRIAL_MAX_USD

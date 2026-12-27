@@ -90,6 +90,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     p.add_argument("-y", "--yes", action="store_true", help="approve every tool call without asking")
     p.add_argument("--cwd", help="working directory (default: current)")
     p.add_argument("--no-web", action="store_true", help="leave out the web_search and web_fetch tools")
+    p.add_argument("--no-subagents", action="store_true", help="leave out the task tool (sub-agents)")
+    p.add_argument("--no-rlm", action="store_true", help="leave out the rlm_query tool")
+    p.add_argument("--no-review", action="store_true",
+                   help="headless: finish with a self-check instead of an independent reviewer sub-agent")
     p.add_argument("--resume", metavar="ID", help="interactive: continue a saved session")
     p.add_argument("--spend", action="store_true", help="print the total logged API spend and exit")
     return p.parse_args(argv)
@@ -110,6 +114,9 @@ def settings_from(args: argparse.Namespace) -> Settings:
     s.auto_approve = args.yes
     s.finish_gate = args.task is not None and not args.no_finish_gate
     s.web = not args.no_web
+    s.subagents = not args.no_subagents
+    s.rlm = not args.no_rlm
+    s.review_gate = not args.no_review
     return s
 
 

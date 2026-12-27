@@ -216,3 +216,11 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   Step 8 (task tool spec from the user) is on branch step8-spawn-tool, not merged yet so the
   6A runs stay on one code version.
 - 2026-12-27 User chose to repeat the 80-step reviewer run once (phase6a-review80-b) for a 2×5 sample matching the reference; Step 8 merge after.
+- 2026-12-28 **6A decision.** phase6a-review80-b: 1/5 (legacy-utility-triage PASS $0.084), $1.0334.
+  Review gate (80 steps) over 2×5: **2/10, $2.66, $0.266/trial** vs reference **0/10, $3.21,
+  $0.321/trial** (2 more passes, 17% cheaper). Keep rule met → sub-agents + RLM + review gate are now
+  ON by default in benchmark mode (harbor kwargs default true) and in the CLI (--no-subagents,
+  --no-rlm, --no-review to turn off). Attribution: both passes came with deep verifier runs (80 and
+  74 steps); tern called `task` only twice in 10 trials (both failed) and rlm_query never, so the gain
+  is from the review gate, not from the model choosing sub-agents/RLM. Small sample (2/10 vs 0/10):
+  reported as such. Spend $15.37; practice trials 39/60.
