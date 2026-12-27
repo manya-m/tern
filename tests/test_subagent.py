@@ -127,7 +127,7 @@ def test_review_gate_runs_a_verifier_and_passes_its_report_back(api, settings, w
     assert agent.subagent_runs == 1 and (workdir / "out.txt").exists()
     # the verifier's cost cap is min($0.05, 10% of the run cap)
     from tern.subagent import REVIEW_MAX_COST
-    assert REVIEW_MAX_COST == 0.05
+    assert REVIEW_MAX_COST == 0.08
 
 
 def test_review_gate_falls_back_to_self_check_when_reviewer_fails(api, settings, workdir):

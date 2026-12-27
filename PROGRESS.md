@@ -207,3 +207,4 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   mock server). tern did not use the explore sub-agent or rlm_query on its own in any trial.
   Per the plan's rule ("turn off by default anything that doesn't help"), these stay OFF by default
   in benchmark mode for now. Practice trials used 29/60. Spend $12.71.
+- 2026-12-27 User chose to test a longer reviewer (80 steps, cap min($0.08, 16% of run cap)) on the compare set ×1, and approved total spend up to $20 (was $16.08). Spend now $12.71.

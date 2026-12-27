@@ -45,7 +45,7 @@ ROLES = {
 
 TOOL_ROLES = ("explore", "worker", "reviewer")  # what the task tool offers; "verifier" is the finish gate's
 REVIEW_TOOLS = READ_ONLY_TOOLS + ("bash",)
-REVIEW_STEPS, REVIEW_MAX_COST, REVIEW_SHARE = 30, 0.05, 0.10  # cap: min($0.05, 10% of the run's cap)
+REVIEW_STEPS, REVIEW_MAX_COST, REVIEW_SHARE = 80, 0.08, 0.16  # cap: min($0.08, 16% of the run's cap)
 MAX_TASK_CHARS = 30_000
 NO_PROBLEMS = "NO PROBLEMS FOUND"
 REVIEW_JOB = """Check whether this task has really been completed.
