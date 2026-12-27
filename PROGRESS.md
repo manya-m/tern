@@ -199,3 +199,11 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   review_gate worked and caught a real bug for $0.0003). Fix: a sub-agent stopped by a limit gets one
   final no-tools call to report what it found; the gate's outcome is now always in tern-summary.json
   (review_outcome). Restarting 6A on this code. 115 offline tests + Docker test pass.
+- 2026-12-27 **6A result** (phase6a-integrated: subagents + rlm + review gate, compare set ×1):
+  0/5, $1.5453, $0.309/trial vs reference 0/10, $0.321/trial (−4%, within noise; below the 20%
+  keep threshold). The verifier ran in 4/5 trials (layout-config-recreation never claimed done) and
+  hit its 30-step limit every time ($0.013–0.027 each), but produced concrete findings each time
+  (e.g. solution tested only against its own re-implementation; wrong reason codes reproduced with a
+  mock server). tern did not use the explore sub-agent or rlm_query on its own in any trial.
+  Per the plan's rule ("turn off by default anything that doesn't help"), these stay OFF by default
+  in benchmark mode for now. Practice trials used 29/60. Spend $12.71.
