@@ -230,3 +230,4 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   cannot run bash). Docker test now passes --ak review=false (it tests plumbing with a scripted
   model). 120 offline tests + Docker test pass. Note: the 6A runs used the task tool before Step 8;
   it was called in 2 of 10 trials.
+- 2026-12-28 User approved Phase 6B: up to 2 rounds, total spend up to $24 (spend now $15.37). Current-version results reused: phase6a-review80, phase6a-review80-b (2/10, $0.266/trial).
