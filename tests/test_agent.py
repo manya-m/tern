@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 from tern.agent import Agent
+from tern.nudges import FINISH_GATE
 from tern.budget import Usage
 from tern.session import build_agent, spend_log
 from tern.tools import Tool
@@ -221,3 +222,36 @@ def test_repeated_truncation_eventually_stops(api, settings, workdir):
     api.queue(*[_length_reply() for _ in range(6)])
     _, result = _run_task(settings, workdir)
     assert result.turns == 4  # 3 continuations, then give up
+
+
+def _empty_reply(finish_reason: str = "stop"):
+    r = text_reply("")
+    r.chunks[-2]["choices"][0]["finish_reason"] = finish_reason
+    return r
+
+
+def test_empty_reply_is_not_treated_as_done(api, settings, workdir):
+    api.queue(_empty_reply(), text_reply("All done."))
+    _, result = _run_task(settings, workdir)
+    assert result.status == "done" and result.final_text == "All done." and result.turns == 2
+    last = api.requests[1]["messages"][-1]
+    assert last["role"] == "user" and "empty" in last["content"]
+
+
+def test_repeated_empty_replies_eventually_error(api, settings, workdir):
+    api.queue(*[_empty_reply() for _ in range(6)])
+    _, result = _run_task(settings, workdir)
+    assert result.status == "error" and result.turns == 4
+    assert "empty replies" in result.error
+
+
+def test_empty_reply_does_not_fire_finish_gate(api, settings, workdir):
+    settings.finish_gate = True
+    api.queue(_empty_reply(), text_reply("Done"), text_reply("Verified"))
+    agent, result = _run_task(settings, workdir)
+    assert result.status == "done" and result.final_text == "Verified"
+    assert result.turns == 3 and agent.gate_fired and not agent.review_note
+    # the gate note only follows "Done", never the empty reply
+    assert api.requests[1]["messages"][-1]["role"] == "user"
+    assert "empty" in api.requests[1]["messages"][-1]["content"]
+    assert api.requests[2]["messages"][-1] == {"role": "user", "content": FINISH_GATE}

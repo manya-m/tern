@@ -27,6 +27,12 @@ TRUNCATED_NOTE = (
     "a finished answer and any tool call in it may be incomplete. Continue the task. Keep each "
     "reply short: think briefly, and write large files in several smaller pieces."
 )
+MAX_EMPTY_REPLIES = 3
+EMPTY_REPLY_NOTE = (
+    "Your last reply was empty: it had neither text nor a tool call (the output may have been spent "
+    "on hidden reasoning). It was not treated as your answer. Continue the task now: call a tool to "
+    "make progress, or write a short text reply. Keep each reply short."
+)
 
 
 PLAN_NOTE = ("[Plan mode is on: investigate with read-only tools, then reply with a concrete, step-by-step "
@@ -171,6 +177,7 @@ class Agent:
         final = ""
         status, error = "done", ""
         truncated_in_a_row = 0
+        empty_in_a_row = 0
         gate_open = not self.settings.finish_gate  # the gate fires once per task
         while True:
             remaining = self.remaining_time()
@@ -196,7 +203,14 @@ class Agent:
             self._append(completion.to_message())
             truncated = completion.finish_reason == "length"
             truncated_in_a_row = truncated_in_a_row + 1 if truncated else 0
-            if not completion.tool_calls and not (truncated and truncated_in_a_row <= MAX_TRUNCATED_IN_A_ROW):
+            empty = not completion.content.strip() and not completion.tool_calls
+            empty_in_a_row = empty_in_a_row + 1 if empty else 0
+            if empty and empty_in_a_row > MAX_EMPTY_REPLIES:
+                status, error = "error", f"model returned {empty_in_a_row} empty replies in a row"
+                break
+            # An empty reply is never a finished answer, so it never opens the finish/review gate.
+            continue_truncated = truncated and truncated_in_a_row <= MAX_TRUNCATED_IN_A_ROW
+            if not completion.tool_calls and not empty and not continue_truncated:
                 if gate_open:
                     final = completion.content
                     break
@@ -215,6 +229,8 @@ class Agent:
             self._prune_images()
             if truncated:
                 self._notes.insert(0, TRUNCATED_NOTE)
+            elif empty:
+                self._notes.insert(0, EMPTY_REPLY_NOTE)
             self._check_wrap_up()
             if self._notes:
                 self._append({"role": "user", "content": "\n\n".join(self._notes)})
