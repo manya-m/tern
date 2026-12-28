@@ -246,12 +246,18 @@ class Agent:
 
         Every call re-sends every image, so they pile up. Pruning rewrites old
         messages (one cache miss), so it happens in batches: when the count passes
-        MAX_IMAGES, all but the newest KEEP_IMAGES become a short text note.
+        MAX_IMAGES, older images become a short text note, keeping the newest
+        KEEP_IMAGES of them and every image from the current turn (the model
+        asked for those and has not seen them yet).
         """
         idx = [i for i, m in enumerate(self.messages) if is_image_message(m)]
         if len(idx) <= MAX_IMAGES:
             return
-        for i in idx[:-KEEP_IMAGES]:
+        last_assistant = max((i for i, m in enumerate(self.messages) if m["role"] == "assistant"),
+                             default=-1)
+        old = [i for i in idx if i <= last_assistant]
+        drop = old[: max(len(old) - KEEP_IMAGES, 0)]
+        for i in drop:
             text = " ".join(p.get("text", "") for p in self.messages[i]["content"] if p.get("type") == "text")
             self.messages[i] = {"role": "user", "content": f"{text} (image removed from context to save "
                                                            "space; view it again if you need it)"}

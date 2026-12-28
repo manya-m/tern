@@ -91,6 +91,23 @@ def test_images_are_pruned_in_batches_and_estimated_cheaply(api, settings, workd
     before_prune = api.requests[MAX_IMAGES]["messages"]
     assert sum(is_image_message(m) for m in before_prune) == MAX_IMAGES
     last = api.requests[-1]["messages"]
-    assert sum(is_image_message(m) for m in last) == KEEP_IMAGES
+    # the newest image (asked for in the last turn) was not seen yet, so it stays, plus KEEP_IMAGES older ones
+    assert sum(is_image_message(m) for m in last) == KEEP_IMAGES + 1
     assert "image removed from context" in str(last)
     assert prompt_chars(before_prune) < 200_000  # 8 images of ~530k base64 chars each
+
+
+def test_images_requested_together_are_not_pruned_before_the_model_sees_them(api, settings, workdir):
+    from tern.agent import MAX_IMAGES, is_image_message
+    n = MAX_IMAGES + 1  # one batch bigger than the limit
+    for i in range(n):
+        (workdir / f"b{i}.png").write_bytes(tiny_png())
+    calls = [(f"c{i}", "view_image", {"path": f"b{i}.png"}) for i in range(n)]
+    api.queue(tool_reply(*calls), text_reply("saw them all"))
+    agent, result = _go(settings, workdir)
+    assert result.status == "done" and result.final_text == "saw them all"
+    last = api.requests[-1]["messages"]
+    assert sum(is_image_message(m) for m in last) == n
+    texts = [p.get("text", "") for m in last if is_image_message(m) for p in m["content"]]
+    assert all(f"b{i}.png" in str(texts) for i in range(n))
+    assert "image removed from context" not in str(last)
