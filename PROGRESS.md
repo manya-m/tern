@@ -231,3 +231,9 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   model). 120 offline tests + Docker test pass. Note: the 6A runs used the task tool before Step 8;
   it was called in 2 of 10 trials.
 - 2026-12-28 User approved Phase 6B: up to 2 rounds, total spend up to $24 (spend now $15.37). Current-version results reused: phase6a-review80, phase6a-review80-b (2/10, $0.266/trial).
+- 2026-12-28 6B round 1 proposal ($0.1254): hypothesis "an empty model reply was treated as a finished
+  answer" (empty replies in 6 of 8 failures; in both freight-dispatch-shift runs the run ended `done`
+  on an empty reply with no deliverable). Change: empty replies get EMPTY_REPLY_NOTE and never open
+  the finish/review gate; >3 in a row → status error. +3 tests. Harness bug: the first patch held test
+  caches and mismatched paths and did not apply; fixed make_patch (+test), rebuilt the same change
+  from tern's sandbox (no new model calls), tests pass in ~/tern-si/r1. Now running selfimprove-r1-a/b.
