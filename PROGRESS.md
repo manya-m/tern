@@ -244,3 +244,9 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   ended `error: model returned 4 empty replies in a row` (5 and 15 min) instead of a false `done`, but
   it did not turn any failure into a pass. Branch selfimprove/r1 kept for the record, not merged.
   Spend $18.42; practice trials 48/60.
+- 2026-12-29 6B round 2 proposal ($0.1139): hypothesis "freshly viewed images were pruned before the
+  model saw them" — _prune_images counted images from the current turn, so a turn that requested
+  more than KEEP_IMAGES images lost most of them before the next call; transcripts show the model
+  re-viewing the same crop up to 39 times (layout runs: 861 and 180 view_image turns, both budget).
+  Change: images after the last assistant message are never pruned. Tests pass in ~/tern-si/r2.
+  Running selfimprove-r2-a/b.
