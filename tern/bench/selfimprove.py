@@ -112,11 +112,13 @@ def previous_rounds(round_no: int) -> str:
     log = OUT / "log.jsonl"
     if not log.exists():
         return "No previous rounds.\n"
-    out = []
+    latest: dict[int, dict] = {}  # a later decision for a round (e.g. after a retest) replaces an earlier one
     for line in log.read_text().splitlines():
         e = json.loads(line)
         if e["round"] < round_no and e.get("event") == "decision":
-            out.append(f"Round {e['round']}: {e['verdict']}. Hypothesis: {e.get('hypothesis', '?')[:600]}")
+            latest[e["round"]] = e
+    out = [f"Round {r}: {e['verdict']}. Hypothesis: {e.get('hypothesis', '?')[:600]}"
+           for r, e in sorted(latest.items())]
     return "\n\n".join(out) or "No previous rounds.\n"
 
 

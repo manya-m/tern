@@ -129,3 +129,16 @@ def test_selfimprove_verdict_rules():
     # early decision: 1/9 at $2.67 vs 2/10 at $2.66 — even a free 10th pass gives a 2/10 tie at
     # higher cost, so the verdict is fixed
     assert verdict_for(2, 2.66, 1 + 1, 2.67).startswith("rejected")
+
+
+def test_selfimprove_previous_rounds_keeps_the_latest_decision(tmp_path, monkeypatch):
+    import json
+    import tern.bench.selfimprove as si
+    monkeypatch.setattr(si, "OUT", tmp_path)
+    (tmp_path / "log.jsonl").write_text("\n".join(json.dumps(e) for e in [
+        {"round": 1, "event": "decision", "verdict": "rejected: patch did not apply", "hypothesis": "H"},
+        {"round": 1, "event": "decision", "verdict": "rejected: not better", "hypothesis": "H"},
+        {"round": 2, "event": "decision", "verdict": "kept", "hypothesis": "H2"},
+    ]) + "\n")
+    text = si.previous_rounds(2)
+    assert "not better" in text and "did not apply" not in text and "Round 2" not in text
