@@ -1,0 +1,20 @@
+{
+  "task": "vllm-deepseek-streaming",
+  "split": "practice",
+  "wall_sec": 5336.6,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "budget",
+  "exception": null,
+  "cost_usd": 0.4861113300000001,
+  "prompt_tokens": 48722906,
+  "cached_tokens": 46667520,
+  "completion_tokens": 873187,
+  "calls": 617,
+  "turns": 530,
+  "agent_sec": 5309.666989166057,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/selfimprove-r1-a/vllm-deepseek-streaming/vllm-deepseek-streaming__qs2DnsU"
+}

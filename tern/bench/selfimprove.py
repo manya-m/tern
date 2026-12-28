@@ -228,18 +228,30 @@ def totals(names: list[str]) -> tuple[int, float, int]:
     return passed, cost, n
 
 
+def verdict_for(cp: int, cc: float, np_: int, nc: float) -> str:
+    if np_ > cp:
+        return "kept: passes more tasks"
+    if np_ == cp and nc <= 0.8 * cc:
+        return "kept: same passes at 20%+ lower cost"
+    return "rejected: not better"
+
+
 def decide(round_no: int, current: list[str], new: list[str]) -> int:
     cp, cc, cn = totals(current)
     np_, nc, nn = totals(new)
-    if cn != nn:
-        print(f"unequal trial counts: current {cn}, new {nn}", file=sys.stderr)
+    if nn > cn:
+        print(f"more new trials than current: current {cn}, new {nn}", file=sys.stderr)
         return 1
-    if np_ > cp:
-        verdict = "kept: passes more tasks"
-    elif np_ == cp and nc <= 0.8 * cc:
-        verdict = "kept: same passes at 20%+ lower cost"
-    else:
-        verdict = "rejected: not better"
+    if nn < cn:
+        # Decide early only if the verdict is already fixed: even with every missing trial passing
+        # at no cost, the candidate would still be rejected.
+        if verdict_for(cp, cc, np_ + (cn - nn), nc).startswith("kept"):
+            print(f"unequal trial counts: current {cn}, new {nn}, and the verdict is still open",
+                  file=sys.stderr)
+            return 1
+    verdict = verdict_for(cp, cc, np_, nc)
+    if nn < cn:
+        verdict += f" (decided after {nn} of {cn} trials: rejected even if the rest passed at no cost)"
     hyp = (OUT / f"round-{round_no}" / "HYPOTHESIS.md").read_text()
     log_event({"round": round_no, "event": "decision", "verdict": verdict, "current": current, "new": new,
                "current_passed": cp, "current_cost": round(cc, 4), "new_passed": np_, "new_cost": round(nc, 4),

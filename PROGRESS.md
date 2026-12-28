@@ -237,3 +237,10 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   the finish/review gate; >3 in a row → status error. +3 tests. Harness bug: the first patch held test
   caches and mismatched paths and did not apply; fixed make_patch (+test), rebuilt the same change
   from tern's sandbox (no new model calls), tests pass in ~/tern-si/r1. Now running selfimprove-r1-a/b.
+- 2026-12-29 **6B round 1 rejected.** selfimprove-r1-a 1/5 ($1.6942), selfimprove-r1-b 1/4 ($1.2255):
+  1/9, $2.92 vs current 2/10, $2.66. The 10th trial was stopped at its start because the verdict was
+  fixed (a free 10th pass would only tie 2/10 at a higher cost); `decide` now allows an early verdict
+  only in that case (+test). The empty-reply fix worked as designed: both freight-dispatch-shift runs
+  ended `error: model returned 4 empty replies in a row` (5 and 15 min) instead of a false `done`, but
+  it did not turn any failure into a pass. Branch selfimprove/r1 kept for the record, not merged.
+  Spend $18.42; practice trials 48/60.

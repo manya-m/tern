@@ -10,8 +10,8 @@
   "cache_hit_rate": 0.9671,
   "mean_wall_sec": 3489.6,
   "statuses": {
-    "done": 4,
-    "budget": 1
+    "budget": 1,
+    "done": 4
   },
   "tasks": {
     "formal-crypto": false,

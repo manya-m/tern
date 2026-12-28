@@ -1,0 +1,20 @@
+{
+  "task": "layout-config-recreation",
+  "split": "practice",
+  "wall_sec": 8305.5,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "budget",
+  "exception": null,
+  "cost_usd": 0.49426362300000015,
+  "prompt_tokens": 58533277,
+  "cached_tokens": 56434432,
+  "completion_tokens": 840662,
+  "calls": 647,
+  "turns": 642,
+  "agent_sec": 8260.146154874936,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/selfimprove-r1-b/layout-config-recreation/layout-config-recreation__TGiG7D9"
+}

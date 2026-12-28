@@ -119,3 +119,13 @@ def test_selfimprove_patch_drops_caches_and_applies(tmp_path):
     assert (repo / "tern" / "a.py").read_text() == "x = 2\n"
     assert (repo / "tern" / "new.py").read_text() == "y = 3\n"
     assert not (repo / "tern" / "gone.py").exists()
+
+
+def test_selfimprove_verdict_rules():
+    from tern.bench.selfimprove import verdict_for
+    assert verdict_for(2, 2.66, 3, 4.0).startswith("kept")            # more passes wins at any cost
+    assert verdict_for(2, 2.66, 2, 2.10).startswith("kept")           # tie at 20%+ cheaper
+    assert verdict_for(2, 2.66, 2, 2.20).startswith("rejected")       # tie, not cheap enough
+    # early decision: 1/9 at $2.67 vs 2/10 at $2.66 — even a free 10th pass gives a 2/10 tie at
+    # higher cost, so the verdict is fixed
+    assert verdict_for(2, 2.66, 1 + 1, 2.67).startswith("rejected")
