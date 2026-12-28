@@ -1,0 +1,412 @@
+diff --git a/src/.pytest_cache/.gitignore b/.pytest_cache/.gitignore
+new file mode 100644
+index 0000000..bc1a1f6
+--- /dev/null
++++ b/.pytest_cache/.gitignore
+@@ -0,0 +1,2 @@
++# Created by pytest automatically.
++*
+diff --git a/src/.pytest_cache/CACHEDIR.TAG b/.pytest_cache/CACHEDIR.TAG
+new file mode 100644
+index 0000000..fce15ad
+--- /dev/null
++++ b/.pytest_cache/CACHEDIR.TAG
+@@ -0,0 +1,4 @@
++Signature: 8a477f597d28d172789f06886806bc55
++# This file is a cache directory tag created by pytest.
++# For information about cache directory tags, see:
++#	https://bford.info/cachedir/spec.html
+diff --git a/src/.pytest_cache/README.md b/.pytest_cache/README.md
+new file mode 100644
+index 0000000..b89018c
+--- /dev/null
++++ b/.pytest_cache/README.md
+@@ -0,0 +1,8 @@
++# pytest cache directory #
++
++This directory contains data from the pytest's cache plugin,
++which provides the `--lf` and `--ff` options, as well as the `cache` fixture.
++
++**Do not** commit this to version control.
++
++See [the docs](https://docs.pytest.org/en/stable/how-to/cache.html) for more information.
+diff --git a/src/.pytest_cache/v/cache/nodeids b/.pytest_cache/v/cache/nodeids
+new file mode 100644
+index 0000000..5767652
+--- /dev/null
++++ b/.pytest_cache/v/cache/nodeids
+@@ -0,0 +1,110 @@
++[
++  "tests/test_agent.py::test_bash_timeout_is_clipped_to_remaining_time",
++  "tests/test_agent.py::test_declined_tool_is_not_run",
++  "tests/test_agent.py::test_empty_reply_does_not_fire_finish_gate",
++  "tests/test_agent.py::test_empty_reply_is_not_treated_as_done",
++  "tests/test_agent.py::test_read_only_tools_run_in_parallel_and_keep_order",
++  "tests/test_agent.py::test_repeated_empty_replies_eventually_error",
++  "tests/test_agent.py::test_repeated_truncation_eventually_stops",
++  "tests/test_agent.py::test_reply_cut_off_at_output_limit_is_not_treated_as_done",
++  "tests/test_agent.py::test_runs_tools_until_model_stops",
++  "tests/test_agent.py::test_stops_at_run_cost_cap",
++  "tests/test_agent.py::test_stops_at_time_limit",
++  "tests/test_agent.py::test_stops_at_total_budget_across_runs",
++  "tests/test_agent.py::test_system_prompt_has_environment_and_project_notes",
++  "tests/test_agent.py::test_tool_crash_does_not_kill_run",
++  "tests/test_agent.py::test_tool_errors_go_back_to_the_model",
++  "tests/test_agent.py::test_truncated_tool_call_gets_error_and_note",
++  "tests/test_agent.py::test_usage_accumulates",
++  "tests/test_cli.py::test_budget_exit_code",
++  "tests/test_cli.py::test_headless_defaults_turn_on_subagents_rlm_and_review",
++  "tests/test_cli.py::test_headless_run",
++  "tests/test_cli.py::test_headless_without_yes_refuses_writes",
++  "tests/test_cli.py::test_missing_key",
++  "tests/test_cli.py::test_model_from_env",
++  "tests/test_cli.py::test_spend_command",
++  "tests/test_context.py::test_agent_trims_long_tool_output",
++  "tests/test_context.py::test_compaction_keeps_head_and_recent_messages",
++  "tests/test_context.py::test_long_output_keeps_head_and_tail_and_saves_full_text",
++  "tests/test_context.py::test_no_compaction_below_threshold",
++  "tests/test_context.py::test_prefix_is_stable_across_calls[3]",
++  "tests/test_context.py::test_read_file_output_is_trimmed_without_saving",
++  "tests/test_context.py::test_recent_start_never_splits_tool_results_from_their_call",
++  "tests/test_context.py::test_recent_start_with_no_assistant_message",
++  "tests/test_context.py::test_short_output_is_untouched",
++  "tests/test_llm.py::test_computes_cost_when_api_does_not_report_it",
++  "tests/test_llm.py::test_does_not_retry_client_errors",
++  "tests/test_llm.py::test_empty_provider_lets_router_choose",
++  "tests/test_llm.py::test_gives_up_after_max_retries",
++  "tests/test_llm.py::test_reasoning_effort_is_sent_only_when_set",
++  "tests/test_llm.py::test_reassembles_fragmented_tool_calls",
++  "tests/test_llm.py::test_request_pins_provider_without_fallbacks",
++  "tests/test_llm.py::test_retries_empty_stream",
++  "tests/test_llm.py::test_retries_error_inside_stream",
++  "tests/test_llm.py::test_retries_transient_http_errors[429]",
++  "tests/test_llm.py::test_retries_transient_http_errors[500]",
++  "tests/test_llm.py::test_retries_transient_http_errors[502]",
++  "tests/test_llm.py::test_retries_transient_http_errors[503]",
++  "tests/test_llm.py::test_rides_out_a_network_outage_then_gives_up",
++  "tests/test_llm.py::test_streams_text_and_reports_usage",
++  "tests/test_reliability.py::test_agent_warns_after_repeated_failing_action",
++  "tests/test_reliability.py::test_failure_classification",
++  "tests/test_reliability.py::test_finish_gate_asks_for_one_check",
++  "tests/test_reliability.py::test_finish_gate_off_by_default",
++  "tests/test_reliability.py::test_loop_detector_fires_once_on_third_identical_failure",
++  "tests/test_reliability.py::test_terminal_drives_an_interactive_program",
++  "tests/test_reliability.py::test_terminal_keeps_shell_state_and_rejects_bad_input",
++  "tests/test_reliability.py::test_todo_list_replaces_and_renders",
++  "tests/test_reliability.py::test_wrap_up_note_at_80_percent_of_cost_cap",
++  "tests/test_reliability.py::test_wrap_up_note_at_80_percent_of_time_limit",
++  "tests/test_repl.py::test_close_open_tool_calls_repairs_history",
++  "tests/test_repl.py::test_compact_command",
++  "tests/test_repl.py::test_diff_rendering_colours_lines",
++  "tests/test_repl.py::test_footer_shows_tokens_and_cost",
++  "tests/test_repl.py::test_interactive_cli_end_to_end",
++  "tests/test_repl.py::test_plan_mode_blocks_edits_and_marks_messages",
++  "tests/test_repl.py::test_repl_model_clear_resume",
++  "tests/test_repl.py::test_repl_turn_shows_diff_and_footer_and_saves_session",
++  "tests/test_repl.py::test_session_save_load_list",
++  "tests/test_repl.py::test_undo_restores_files_and_conversation",
++  "tests/test_rlm.py::test_batch_sub_calls_and_final_text",
++  "tests/test_rlm.py::test_cost_limit",
++  "tests/test_rlm.py::test_rlm_tool_in_agent",
++  "tests/test_rlm.py::test_root_explores_with_code_and_sub_calls",
++  "tests/test_rlm.py::test_sandbox_blocks_files_imports_and_escapes",
++  "tests/test_rlm.py::test_step_limit_and_timeout",
++  "tests/test_subagent.py::test_default_task_is_a_fresh_copy_of_the_parent_and_auto_approves",
++  "tests/test_subagent.py::test_explore_subagent_reads_and_reports",
++  "tests/test_subagent.py::test_no_rules_or_hint_when_off",
++  "tests/test_subagent.py::test_prompt_rules_and_rlm_hint_follow_settings",
++  "tests/test_subagent.py::test_review_gate_falls_back_to_self_check_when_reviewer_fails",
++  "tests/test_subagent.py::test_review_gate_keeps_the_parent_approval_rules",
++  "tests/test_subagent.py::test_review_gate_runs_a_verifier_and_passes_its_report_back",
++  "tests/test_subagent.py::test_sub_model_setting",
++  "tests/test_subagent.py::test_subagent_cost_cap_and_parent_cap",
++  "tests/test_subagent.py::test_subagent_cut_off_by_its_limit_still_reports",
++  "tests/test_subagent.py::test_subagent_errors_are_reported",
++  "tests/test_subagent.py::test_task_requires_a_description",
++  "tests/test_subagent.py::test_task_tool_only_when_enabled",
++  "tests/test_subagent.py::test_worker_subagent_can_edit_but_not_spawn",
++  "tests/test_tools.py::test_bash_background_job",
++  "tests/test_tools.py::test_bash_keeps_cwd_and_env_between_calls",
++  "tests/test_tools.py::test_bash_reports_exit_code_and_survives_exit",
++  "tests/test_tools.py::test_bash_timeout_kills_command",
++  "tests/test_tools.py::test_edit_file_requires_exact_unique_match",
++  "tests/test_tools.py::test_grep_and_find",
++  "tests/test_tools.py::test_read_file_errors",
++  "tests/test_tools.py::test_read_file_numbers_lines_and_pages",
++  "tests/test_tools.py::test_tool_schemas_are_stable_and_read_only_flags",
++  "tests/test_tools.py::test_write_file_creates_dirs_and_handles_large_and_odd_content",
++  "tests/test_vision.py::test_image_type_detection",
++  "tests/test_vision.py::test_images_are_pruned_in_batches_and_estimated_cheaply",
++  "tests/test_vision.py::test_main_model_sees_the_image_after_tool_results",
++  "tests/test_vision.py::test_tool_wrapper_guards_tools_added_by_build_agent",
++  "tests/test_vision.py::test_view_image_rejects_non_images",
++  "tests/test_vision.py::test_vision_model_describes_the_image",
++  "tests/test_web.py::test_fetch_without_key_uses_plain_http",
++  "tests/test_web.py::test_html_to_text",
++  "tests/test_web.py::test_search_and_scrape_with_key",
++  "tests/test_web.py::test_web_tools_on_in_cli_off_in_benchmark"
++]
+\ No newline at end of file
+diff --git a/src/tern/__pycache__/__init__.cpython-312.pyc b/tern/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..4f530d3
+Binary files /dev/null and b/tern/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/agent.cpython-312.pyc b/tern/__pycache__/agent.cpython-312.pyc
+new file mode 100644
+index 0000000..b0726ad
+Binary files /dev/null and b/tern/__pycache__/agent.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/budget.cpython-312.pyc b/tern/__pycache__/budget.cpython-312.pyc
+new file mode 100644
+index 0000000..5051dcb
+Binary files /dev/null and b/tern/__pycache__/budget.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/cli.cpython-312.pyc b/tern/__pycache__/cli.cpython-312.pyc
+new file mode 100644
+index 0000000..30ecb03
+Binary files /dev/null and b/tern/__pycache__/cli.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/config.cpython-312.pyc b/tern/__pycache__/config.cpython-312.pyc
+new file mode 100644
+index 0000000..70a02f4
+Binary files /dev/null and b/tern/__pycache__/config.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/context.cpython-312.pyc b/tern/__pycache__/context.cpython-312.pyc
+new file mode 100644
+index 0000000..ff075ae
+Binary files /dev/null and b/tern/__pycache__/context.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/exec.cpython-312.pyc b/tern/__pycache__/exec.cpython-312.pyc
+new file mode 100644
+index 0000000..6cfb6ad
+Binary files /dev/null and b/tern/__pycache__/exec.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/llm.cpython-312.pyc b/tern/__pycache__/llm.cpython-312.pyc
+new file mode 100644
+index 0000000..6a36e47
+Binary files /dev/null and b/tern/__pycache__/llm.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/nudges.cpython-312.pyc b/tern/__pycache__/nudges.cpython-312.pyc
+new file mode 100644
+index 0000000..ab2a2e7
+Binary files /dev/null and b/tern/__pycache__/nudges.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/prompt.cpython-312.pyc b/tern/__pycache__/prompt.cpython-312.pyc
+new file mode 100644
+index 0000000..d3b7b0c
+Binary files /dev/null and b/tern/__pycache__/prompt.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/repl.cpython-312.pyc b/tern/__pycache__/repl.cpython-312.pyc
+new file mode 100644
+index 0000000..72431e3
+Binary files /dev/null and b/tern/__pycache__/repl.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/rlm.cpython-312.pyc b/tern/__pycache__/rlm.cpython-312.pyc
+new file mode 100644
+index 0000000..c127d25
+Binary files /dev/null and b/tern/__pycache__/rlm.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/session.cpython-312.pyc b/tern/__pycache__/session.cpython-312.pyc
+new file mode 100644
+index 0000000..a12c685
+Binary files /dev/null and b/tern/__pycache__/session.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/sessions.cpython-312.pyc b/tern/__pycache__/sessions.cpython-312.pyc
+new file mode 100644
+index 0000000..c91b78c
+Binary files /dev/null and b/tern/__pycache__/sessions.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/subagent.cpython-312.pyc b/tern/__pycache__/subagent.cpython-312.pyc
+new file mode 100644
+index 0000000..683216b
+Binary files /dev/null and b/tern/__pycache__/subagent.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/ui.cpython-312.pyc b/tern/__pycache__/ui.cpython-312.pyc
+new file mode 100644
+index 0000000..364a4fc
+Binary files /dev/null and b/tern/__pycache__/ui.cpython-312.pyc differ
+diff --git a/src/tern/__pycache__/vision.cpython-312.pyc b/tern/__pycache__/vision.cpython-312.pyc
+new file mode 100644
+index 0000000..52cbfa5
+Binary files /dev/null and b/tern/__pycache__/vision.cpython-312.pyc differ
+diff --git a/tern/agent.py b/tern/agent.py
+index 0b58e08..3d38341 100644
+--- a/tern/agent.py
++++ b/tern/agent.py
+@@ -27,6 +27,12 @@ TRUNCATED_NOTE = (
+     "a finished answer and any tool call in it may be incomplete. Continue the task. Keep each "
+     "reply short: think briefly, and write large files in several smaller pieces."
+ )
++MAX_EMPTY_REPLIES = 3
++EMPTY_REPLY_NOTE = (
++    "Your last reply was empty: it had neither text nor a tool call (the output may have been spent "
++    "on hidden reasoning). It was not treated as your answer. Continue the task now: call a tool to "
++    "make progress, or write a short text reply. Keep each reply short."
++)
+ 
+ 
+ PLAN_NOTE = ("[Plan mode is on: investigate with read-only tools, then reply with a concrete, step-by-step "
+@@ -171,6 +177,7 @@ class Agent:
+         final = ""
+         status, error = "done", ""
+         truncated_in_a_row = 0
++        empty_in_a_row = 0
+         gate_open = not self.settings.finish_gate  # the gate fires once per task
+         while True:
+             remaining = self.remaining_time()
+@@ -196,7 +203,14 @@ class Agent:
+             self._append(completion.to_message())
+             truncated = completion.finish_reason == "length"
+             truncated_in_a_row = truncated_in_a_row + 1 if truncated else 0
+-            if not completion.tool_calls and not (truncated and truncated_in_a_row <= MAX_TRUNCATED_IN_A_ROW):
++            empty = not completion.content.strip() and not completion.tool_calls
++            empty_in_a_row = empty_in_a_row + 1 if empty else 0
++            if empty and empty_in_a_row > MAX_EMPTY_REPLIES:
++                status, error = "error", f"model returned {empty_in_a_row} empty replies in a row"
++                break
++            # An empty reply is never a finished answer, so it never opens the finish/review gate.
++            continue_truncated = truncated and truncated_in_a_row <= MAX_TRUNCATED_IN_A_ROW
++            if not completion.tool_calls and not empty and not continue_truncated:
+                 if gate_open:
+                     final = completion.content
+                     break
+@@ -215,6 +229,8 @@ class Agent:
+             self._prune_images()
+             if truncated:
+                 self._notes.insert(0, TRUNCATED_NOTE)
++            elif empty:
++                self._notes.insert(0, EMPTY_REPLY_NOTE)
+             self._check_wrap_up()
+             if self._notes:
+                 self._append({"role": "user", "content": "\n\n".join(self._notes)})
+diff --git a/src/tern/bench/__pycache__/__init__.cpython-312.pyc b/tern/bench/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..7251e37
+Binary files /dev/null and b/tern/bench/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/src/tern/bench/__pycache__/guard.cpython-312.pyc b/tern/bench/__pycache__/guard.cpython-312.pyc
+new file mode 100644
+index 0000000..86dd40e
+Binary files /dev/null and b/tern/bench/__pycache__/guard.cpython-312.pyc differ
+diff --git a/src/tern/tools/__pycache__/__init__.cpython-312.pyc b/tern/tools/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..f8a0b9d
+Binary files /dev/null and b/tern/tools/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/src/tern/tools/__pycache__/base.cpython-312.pyc b/tern/tools/__pycache__/base.cpython-312.pyc
+new file mode 100644
+index 0000000..583504f
+Binary files /dev/null and b/tern/tools/__pycache__/base.cpython-312.pyc differ
+diff --git a/src/tern/tools/__pycache__/files.cpython-312.pyc b/tern/tools/__pycache__/files.cpython-312.pyc
+new file mode 100644
+index 0000000..98e2f89
+Binary files /dev/null and b/tern/tools/__pycache__/files.cpython-312.pyc differ
+diff --git a/src/tern/tools/__pycache__/search.cpython-312.pyc b/tern/tools/__pycache__/search.cpython-312.pyc
+new file mode 100644
+index 0000000..12fc76a
+Binary files /dev/null and b/tern/tools/__pycache__/search.cpython-312.pyc differ
+diff --git a/src/tern/tools/__pycache__/shell.cpython-312.pyc b/tern/tools/__pycache__/shell.cpython-312.pyc
+new file mode 100644
+index 0000000..201fbf5
+Binary files /dev/null and b/tern/tools/__pycache__/shell.cpython-312.pyc differ
+diff --git a/src/tern/tools/__pycache__/terminal.cpython-312.pyc b/tern/tools/__pycache__/terminal.cpython-312.pyc
+new file mode 100644
+index 0000000..89788d1
+Binary files /dev/null and b/tern/tools/__pycache__/terminal.cpython-312.pyc differ
+diff --git a/src/tern/tools/__pycache__/todo.cpython-312.pyc b/tern/tools/__pycache__/todo.cpython-312.pyc
+new file mode 100644
+index 0000000..3bab202
+Binary files /dev/null and b/tern/tools/__pycache__/todo.cpython-312.pyc differ
+diff --git a/src/tern/tools/__pycache__/web.cpython-312.pyc b/tern/tools/__pycache__/web.cpython-312.pyc
+new file mode 100644
+index 0000000..9f9812a
+Binary files /dev/null and b/tern/tools/__pycache__/web.cpython-312.pyc differ
+diff --git a/src/tests/__pycache__/__init__.cpython-312.pyc b/tests/__pycache__/__init__.cpython-312.pyc
+new file mode 100644
+index 0000000..2e15971
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-312.pyc differ
+diff --git a/src/tests/__pycache__/conftest.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/conftest.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..1323b42
+Binary files /dev/null and b/tests/__pycache__/conftest.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/fake_api.cpython-312.pyc b/tests/__pycache__/fake_api.cpython-312.pyc
+new file mode 100644
+index 0000000..0095b45
+Binary files /dev/null and b/tests/__pycache__/fake_api.cpython-312.pyc differ
+diff --git a/src/tests/__pycache__/test_agent.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_agent.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..bd9c544
+Binary files /dev/null and b/tests/__pycache__/test_agent.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/test_cli.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_cli.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..dc2f5e6
+Binary files /dev/null and b/tests/__pycache__/test_cli.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/test_context.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_context.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..20e2a00
+Binary files /dev/null and b/tests/__pycache__/test_context.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/test_llm.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_llm.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..649535b
+Binary files /dev/null and b/tests/__pycache__/test_llm.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/test_reliability.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_reliability.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..1d92b59
+Binary files /dev/null and b/tests/__pycache__/test_reliability.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/test_repl.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_repl.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..c5432c2
+Binary files /dev/null and b/tests/__pycache__/test_repl.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/test_rlm.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_rlm.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..8793c2f
+Binary files /dev/null and b/tests/__pycache__/test_rlm.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/test_subagent.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_subagent.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..6e1a341
+Binary files /dev/null and b/tests/__pycache__/test_subagent.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/test_tools.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_tools.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..bfb64fa
+Binary files /dev/null and b/tests/__pycache__/test_tools.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/test_vision.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_vision.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..4903e07
+Binary files /dev/null and b/tests/__pycache__/test_vision.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/src/tests/__pycache__/test_web.cpython-312-pytest-9.2.0.pyc b/tests/__pycache__/test_web.cpython-312-pytest-9.2.0.pyc
+new file mode 100644
+index 0000000..1f398e2
+Binary files /dev/null and b/tests/__pycache__/test_web.cpython-312-pytest-9.2.0.pyc differ
+diff --git a/tests/test_agent.py b/tests/test_agent.py
+index bc61919..7b9fcec 100644
+--- a/tests/test_agent.py
++++ b/tests/test_agent.py
+@@ -6,6 +6,7 @@ import time
+ from pathlib import Path
+ 
+ from tern.agent import Agent
++from tern.nudges import FINISH_GATE
+ from tern.budget import Usage
+ from tern.session import build_agent, spend_log
+ from tern.tools import Tool
+@@ -221,3 +222,36 @@ def test_repeated_truncation_eventually_stops(api, settings, workdir):
+     api.queue(*[_length_reply() for _ in range(6)])
+     _, result = _run_task(settings, workdir)
+     assert result.turns == 4  # 3 continuations, then give up
++
++
++def _empty_reply(finish_reason: str = "stop"):
++    r = text_reply("")
++    r.chunks[-2]["choices"][0]["finish_reason"] = finish_reason
++    return r
++
++
++def test_empty_reply_is_not_treated_as_done(api, settings, workdir):
++    api.queue(_empty_reply(), text_reply("All done."))
++    _, result = _run_task(settings, workdir)
++    assert result.status == "done" and result.final_text == "All done." and result.turns == 2
++    last = api.requests[1]["messages"][-1]
++    assert last["role"] == "user" and "empty" in last["content"]
++
++
++def test_repeated_empty_replies_eventually_error(api, settings, workdir):
++    api.queue(*[_empty_reply() for _ in range(6)])
++    _, result = _run_task(settings, workdir)
++    assert result.status == "error" and result.turns == 4
++    assert "empty replies" in result.error
++
++
++def test_empty_reply_does_not_fire_finish_gate(api, settings, workdir):
++    settings.finish_gate = True
++    api.queue(_empty_reply(), text_reply("Done"), text_reply("Verified"))
++    agent, result = _run_task(settings, workdir)
++    assert result.status == "done" and result.final_text == "Verified"
++    assert result.turns == 3 and agent.gate_fired and not agent.review_note
++    # the gate note only follows "Done", never the empty reply
++    assert api.requests[1]["messages"][-1]["role"] == "user"
++    assert "empty" in api.requests[1]["messages"][-1]["content"]
++    assert api.requests[2]["messages"][-1] == {"role": "user", "content": FINISH_GATE}

@@ -89,3 +89,33 @@ def test_benchmark_defaults_turn_on_subagents_rlm_and_review():
     assert sig.parameters["subagents"].default is True
     assert sig.parameters["rlm"].default is True
     assert sig.parameters["review"].default is True
+
+
+def test_selfimprove_patch_drops_caches_and_applies(tmp_path):
+    import subprocess
+    from tern.bench.selfimprove import make_patch
+    work = tmp_path / "w"
+    for top in ("original", "src"):
+        (work / top / "tern").mkdir(parents=True)
+        (work / top / "tern" / "a.py").write_text("x = 1\n")
+        (work / top / "tern" / "gone.py").write_text("old\n")
+    (work / "src" / "tern" / "a.py").write_text("x = 2\n")              # changed
+    (work / "src" / "tern" / "gone.py").unlink()                         # deleted
+    (work / "src" / "tern" / "new.py").write_text("y = 3\n")             # added
+    (work / "src" / "tern" / "__pycache__").mkdir()
+    (work / "src" / "tern" / "__pycache__" / "a.cpython-312.pyc").write_bytes(b"\0junk")
+    (work / "src" / ".pytest_cache").mkdir()
+    (work / "src" / ".pytest_cache" / "README.md").write_text("cache\n")
+    patch = make_patch(work)
+    assert "pycache" not in patch and "pytest_cache" not in patch
+    assert "/original/" not in patch and "/src/" not in patch
+    repo = tmp_path / "repo"
+    (repo / "tern").mkdir(parents=True)
+    (repo / "tern" / "a.py").write_text("x = 1\n")
+    (repo / "tern" / "gone.py").write_text("old\n")
+    (tmp_path / "c.patch").write_text(patch)
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "apply", str(tmp_path / "c.patch")], cwd=repo, check=True)
+    assert (repo / "tern" / "a.py").read_text() == "x = 2\n"
+    assert (repo / "tern" / "new.py").read_text() == "y = 3\n"
+    assert not (repo / "tern" / "gone.py").exists()

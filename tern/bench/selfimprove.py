@@ -120,6 +120,27 @@ def previous_rounds(round_no: int) -> str:
     return "\n\n".join(out) or "No previous rounds.\n"
 
 
+JUNK_DIRS = ("__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache")
+
+
+def make_patch(work: Path) -> str:
+    """The change from work/original to work/src as a `git apply`-able patch, minus build junk.
+
+    Running the tests inside the sandbox leaves caches in src; they are deleted first. Paths are
+    rewritten to a/<path> and b/<path> on both sides (git uses the new path on both sides for an
+    added file, and the old one for a deleted file)."""
+    for junk in JUNK_DIRS:
+        for d in list((work / "src").rglob(junk)):
+            shutil.rmtree(d, ignore_errors=True)
+    for f in list((work / "src").rglob("*.pyc")):
+        f.unlink()
+    diff = sh("git", "diff", "--no-index", "--", "original", "src", cwd=work, check=False).stdout
+    for side in ("a", "b"):
+        for top in ("original", "src"):
+            diff = diff.replace(f"{side}/{top}/", f"{side}/")
+    return diff
+
+
 def log_event(event: dict) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / "log.jsonl").open("a") as f:
@@ -167,8 +188,7 @@ async def propose(round_no: int, sources: list[str]) -> int:
         sh("docker", "rm", "-f", container, check=False)
     (rdir / "transcript.json").write_text(json.dumps(agent.transcript, indent=1))
     (rdir / "HYPOTHESIS.md").write_text(hypothesis or "(not written)\n")
-    diff = sh("git", "diff", "--no-index", "--", "original", "src", cwd=work, check=False).stdout
-    diff = diff.replace("a/original/", "a/").replace("b/src/", "b/")
+    diff = make_patch(work)
     (rdir / "change.patch").write_text(diff)
     event = {"round": round_no, "event": "proposed", "status": result.status, "cost_usd": agent.usage.cost,
              "calls": agent.usage.calls, "patch_lines": diff.count("\n"), "hypothesis": hypothesis[:2000]}
