@@ -1,0 +1,54 @@
+diff --git a/tern/agent.py b/tern/agent.py
+index 0b58e08..0bd29b4 100644
+--- a/tern/agent.py
++++ b/tern/agent.py
+@@ -246,12 +246,18 @@ class Agent:
+ 
+         Every call re-sends every image, so they pile up. Pruning rewrites old
+         messages (one cache miss), so it happens in batches: when the count passes
+-        MAX_IMAGES, all but the newest KEEP_IMAGES become a short text note.
++        MAX_IMAGES, older images become a short text note, keeping the newest
++        KEEP_IMAGES of them and every image from the current turn (the model
++        asked for those and has not seen them yet).
+         """
+         idx = [i for i, m in enumerate(self.messages) if is_image_message(m)]
+         if len(idx) <= MAX_IMAGES:
+             return
+-        for i in idx[:-KEEP_IMAGES]:
++        last_assistant = max((i for i, m in enumerate(self.messages) if m["role"] == "assistant"),
++                             default=-1)
++        old = [i for i in idx if i <= last_assistant]
++        drop = old[: max(len(old) - KEEP_IMAGES, 0)]
++        for i in drop:
+             text = " ".join(p.get("text", "") for p in self.messages[i]["content"] if p.get("type") == "text")
+             self.messages[i] = {"role": "user", "content": f"{text} (image removed from context to save "
+                                                            "space; view it again if you need it)"}
+diff --git a/tests/test_vision.py b/tests/test_vision.py
+index fbb4cf2..c4a2fae 100644
+--- a/tests/test_vision.py
++++ b/tests/test_vision.py
+@@ -91,6 +91,23 @@ def test_images_are_pruned_in_batches_and_estimated_cheaply(api, settings, workd
+     before_prune = api.requests[MAX_IMAGES]["messages"]
+     assert sum(is_image_message(m) for m in before_prune) == MAX_IMAGES
+     last = api.requests[-1]["messages"]
+-    assert sum(is_image_message(m) for m in last) == KEEP_IMAGES
++    # the newest image (asked for in the last turn) was not seen yet, so it stays, plus KEEP_IMAGES older ones
++    assert sum(is_image_message(m) for m in last) == KEEP_IMAGES + 1
+     assert "image removed from context" in str(last)
+     assert prompt_chars(before_prune) < 200_000  # 8 images of ~530k base64 chars each
++
++
++def test_images_requested_together_are_not_pruned_before_the_model_sees_them(api, settings, workdir):
++    from tern.agent import MAX_IMAGES, is_image_message
++    n = MAX_IMAGES + 1  # one batch bigger than the limit
++    for i in range(n):
++        (workdir / f"b{i}.png").write_bytes(tiny_png())
++    calls = [(f"c{i}", "view_image", {"path": f"b{i}.png"}) for i in range(n)]
++    api.queue(tool_reply(*calls), text_reply("saw them all"))
++    agent, result = _go(settings, workdir)
++    assert result.status == "done" and result.final_text == "saw them all"
++    last = api.requests[-1]["messages"]
++    assert sum(is_image_message(m) for m in last) == n
++    texts = [p.get("text", "") for m in last if is_image_message(m) for p in m["content"]]
++    assert all(f"b{i}.png" in str(texts) for i in range(n))
++    assert "image removed from context" not in str(last)

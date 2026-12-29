@@ -1,0 +1,20 @@
+{
+  "task": "freight-dispatch-shift",
+  "split": "practice",
+  "wall_sec": 519.0,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.026736516,
+  "prompt_tokens": 172176,
+  "cached_tokens": 146944,
+  "completion_tokens": 82079,
+  "calls": 18,
+  "turns": 10,
+  "agent_sec": 492.9586737090722,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/selfimprove-r2-b/freight-dispatch-shift/freight-dispatch-shift__LJUfAgs"
+}

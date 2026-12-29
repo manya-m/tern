@@ -1,0 +1,15 @@
+................................................s....................... [ 57%]
+.....................................................                    [100%]
+=============================== warnings summary ===============================
+tern/repl.py:25
+  ~/tern-si/r2/tern/repl.py:25: SyntaxWarning: invalid escape sequence '\['
+    /plan \[task]      toggle plan mode (read-only: investigate and propose a plan);
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+124 passed, 1 skipped, 1 warning in 63.78s (0:01:03)
+warning: `VIRTUAL_ENV=~/tern/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+   Building tern @ file://~/tern-si/r2
+      Built tern @ file://~/tern-si/r2
+Installed 119 packages in 333ms

@@ -250,3 +250,12 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   re-viewing the same crop up to 39 times (layout runs: 861 and 180 view_image turns, both budget).
   Change: images after the last assistant message are never pruned. Tests pass in ~/tern-si/r2.
   Running selfimprove-r2-a/b.
+- 2026-12-30 **6B round 2 rejected.** selfimprove-r2-a 1/5 ($1.6080, legacy PASS), selfimprove-r2-b 0/4
+  ($1.1197): 1/9, $2.73 vs current 2/10, $2.66; verdict fixed after 9 (a free 10th pass = 2/10 tie at a
+  higher cost). The runner had also stopped itself: OpenRouter credit $0.37 < one trial's cap. The
+  image fix did not change layout-config-recreation (572 view_image calls, budget stop; then budget again).
+- **Phase 6B done (2 rounds, both rejected).** Kept version = Phase 6A defaults (sub-agents + RLM +
+  80-step review gate), 2/10 at $0.266/trial on the compare set. Both tern-proposed fixes were real,
+  general bugs (empty reply counted as done; images pruned before being seen) but neither turned a
+  failure into a pass in 2×5 trials. Branches selfimprove/r1 and /r2 kept for the record, not merged.
+  Spend $21.26 of the $24 approved; practice trials 57/60. OpenRouter credit is $0.37.

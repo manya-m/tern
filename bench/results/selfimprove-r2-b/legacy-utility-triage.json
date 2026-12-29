@@ -1,0 +1,20 @@
+{
+  "task": "legacy-utility-triage",
+  "split": "practice",
+  "wall_sec": 14322.2,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.3382229219999999,
+  "prompt_tokens": 56279442,
+  "cached_tokens": 54920448,
+  "completion_tokens": 513059,
+  "calls": 877,
+  "turns": 795,
+  "agent_sec": 14281.917023416143,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/selfimprove-r2-b/legacy-utility-triage/legacy-utility-triage__RoiprYN"
+}

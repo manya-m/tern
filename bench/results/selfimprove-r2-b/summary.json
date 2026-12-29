@@ -1,0 +1,22 @@
+{
+  "n_tasks": 4,
+  "passed": 0,
+  "pass_rate": 0.0,
+  "total_cost_usd": 1.1197,
+  "mean_cost_usd": 0.2799,
+  "prompt_tokens": 145571109,
+  "cached_tokens": 141524480,
+  "completion_tokens": 2013195,
+  "cache_hit_rate": 0.9722,
+  "mean_wall_sec": 8383.7,
+  "statuses": {
+    "done": 3,
+    "budget": 1
+  },
+  "tasks": {
+    "formal-crypto": false,
+    "freight-dispatch-shift": false,
+    "layout-config-recreation": false,
+    "legacy-utility-triage": false
+  }
+}
