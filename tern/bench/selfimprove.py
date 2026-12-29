@@ -257,7 +257,7 @@ def decide(round_no: int, current: list[str], new: list[str]) -> int:
     hyp = (OUT / f"round-{round_no}" / "HYPOTHESIS.md").read_text()
     log_event({"round": round_no, "event": "decision", "verdict": verdict, "current": current, "new": new,
                "current_passed": cp, "current_cost": round(cc, 4), "new_passed": np_, "new_cost": round(nc, 4),
-               "trials_each": cn, "hypothesis": hyp[:2000]})
+               "trials_each": cn, "new_trials": nn, "hypothesis": hyp[:2000]})
     print(f"round {round_no}: current {cp}/{cn} ${cc:.4f} vs new {np_}/{nn} ${nc:.4f} → {verdict}")
     return 0
 

@@ -142,3 +142,30 @@ def test_selfimprove_previous_rounds_keeps_the_latest_decision(tmp_path, monkeyp
     ]) + "\n")
     text = si.previous_rounds(2)
     assert "not better" in text and "did not apply" not in text and "Round 2" not in text
+
+
+def test_report_selfimprove_table(tmp_path):
+    import json
+    from tern.bench.report import selfimprove_table
+    log = tmp_path / "log.jsonl"
+    log.write_text("\n".join(json.dumps(e) for e in [
+        {"round": 1, "event": "proposed", "cost_usd": 0.1254},
+        {"round": 1, "event": "decision", "verdict": "rejected: patch did not apply", "hypothesis": "# Hypothesis: X"},
+        {"round": 1, "event": "decision", "verdict": "rejected: not better (decided after 9 of 10 trials: …)",
+         "hypothesis": "# Hypothesis: empty replies\n\nmore", "current_passed": 2, "current_cost": 2.6616,
+         "new_passed": 1, "new_cost": 2.9197, "trials_each": 10},
+    ]) + "\n")
+    table = selfimprove_table(log)
+    assert "| 1 | empty replies | $0.125 | 2/10, $2.66 | 1/9, $2.92 | rejected: not better |" in table
+    assert "did not apply" not in table
+
+
+def test_report_splices_only_between_markers(tmp_path):
+    from tern.bench.report import splice_readme
+    readme = tmp_path / "README.md"
+    readme.write_text("intro\n<!-- report:start -->\nold\n<!-- report:end -->\noutro\n")
+    assert splice_readme(readme, "NEW\n")
+    assert readme.read_text() == "intro\n<!-- report:start -->\nNEW\n<!-- report:end -->\noutro\n"
+    plain = tmp_path / "plain.md"
+    plain.write_text("no markers\n")
+    assert not splice_readme(plain, "x") and plain.read_text() == "no markers\n"

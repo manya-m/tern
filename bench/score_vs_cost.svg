@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" font-family="sans-serif" font-size="12">
+<rect width="560" height="360" fill="white"/>
+<line x1="60" y1="300" x2="500" y2="300" stroke="#333"/>
+<line x1="60" y1="60" x2="60" y2="300" stroke="#333"/>
+<text x="60" y="318" text-anchor="middle" fill="#555">$0.000</text>
+<text x="52" y="304" text-anchor="end" fill="#555">0%</text>
+<line x1="60" y1="300" x2="500" y2="300" stroke="#eee"/>
+<text x="170" y="318" text-anchor="middle" fill="#555">$0.047</text>
+<text x="52" y="244" text-anchor="end" fill="#555">6%</text>
+<line x1="60" y1="240" x2="500" y2="240" stroke="#eee"/>
+<text x="280" y="318" text-anchor="middle" fill="#555">$0.094</text>
+<text x="52" y="184" text-anchor="end" fill="#555">12%</text>
+<line x1="60" y1="180" x2="500" y2="180" stroke="#eee"/>
+<text x="390" y="318" text-anchor="middle" fill="#555">$0.141</text>
+<text x="52" y="124" text-anchor="end" fill="#555">19%</text>
+<line x1="60" y1="120" x2="500" y2="120" stroke="#eee"/>
+<text x="500" y="318" text-anchor="middle" fill="#555">$0.188</text>
+<text x="52" y="64" text-anchor="end" fill="#555">25%</text>
+<line x1="60" y1="60" x2="500" y2="60" stroke="#eee"/>
+<circle cx="412.0" cy="108.0" r="6" fill="#2a6fdb"/>
+<text x="422.0" y="112.0" fill="#222">final-v0</text>
+<text x="280.0" y="345" text-anchor="middle">mean API cost per task (USD)</text>
+<text x="18" y="180.0" text-anchor="middle" transform="rotate(-90 18 180.0)">pass rate</text>
+<text x="280.0" y="24" text-anchor="middle" font-weight="bold">tern: score vs cost (self-reported, 30-task subset of Terminal-Bench 4.1)</text>
+</svg>

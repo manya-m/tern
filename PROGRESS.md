@@ -260,3 +260,9 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   failure into a pass in 2×5 trials. Branches selfimprove/r1 and /r2 kept for the record, not merged.
   Spend $21.26 of the $24 approved; practice trials 57/60. OpenRouter credit is $0.37.
 - 2026-12-29 User approved Phase 8: run v1 on the 30 final-test tasks twice (final-v1-a, final-v1-b); total spend must stay within $45.
+- 2026-12-29 Phase 8 started: final-v1-a/b running from a frozen checkout of tag v1 (~/tern-v1).
+  Phase 9 prep (local only): secret scan of all history — neither real key appears anywhere, 0
+  key-pattern hits, no secret files tracked (CI + gitleaks + MIT licence exist since Phase 0).
+  Before publishing: commit author email is a local hostname address, and results files contain
+  /Users/... paths. README draft with results spliced in by `tern.bench.report` (new: RLM eval
+  table, 6B rounds table, README marker splicing; +3 tests). v1 numbers pending.

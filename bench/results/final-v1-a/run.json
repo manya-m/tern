@@ -1,0 +1,13 @@
+{
+  "split": "final",
+  "dataset": "terminal-bench/terminal-bench@4.1.0",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "agent_kwargs": [
+    "subagents=true",
+    "rlm=true",
+    "review=true"
+  ],
+  "agent_src": "~/tern-v1",
+  "started": "2026-12-29T21:45:22"
+}

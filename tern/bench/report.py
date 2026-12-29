@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import sys
 from pathlib import Path
 
 from .run import RESULTS, ROOT
@@ -65,6 +67,53 @@ def ablation_table(groups: list[tuple[str, list[str]]]) -> str:
     return "\n".join(lines)
 
 
+def selfimprove_table(log: Path) -> str:
+    """One row per 6B round, from the last decision logged for it in bench/selfimprove/log.jsonl."""
+    latest: dict[int, dict] = {}
+    cost: dict[int, float] = {}
+    for line in log.read_text().splitlines():
+        e = json.loads(line)
+        if e.get("event") == "proposed":
+            cost[e["round"]] = e.get("cost_usd") or 0.0
+        if e.get("event") == "decision":
+            latest[e["round"]] = e
+    lines = ["| round | tern's hypothesis | proposal cost | current | candidate | verdict |",
+             "|---|---|---|---|---|---|"]
+    for r, e in sorted(latest.items()):
+        hyp = next((l.lstrip("# ").replace("Hypothesis: ", "") for l in e.get("hypothesis", "").splitlines()
+                    if l.startswith("#")), "?")
+        n = e.get("trials_each", "?")
+        early = re.search(r"decided after (\d+) of", e["verdict"])
+        new_n = e.get("new_trials", int(early.group(1)) if early else n)
+        lines.append(f"| {r} | {hyp} | ${cost.get(r, 0):.3f} | {e.get('current_passed', '?')}/{n}, "
+                     f"${e.get('current_cost', 0):.2f} | {e.get('new_passed', '?')}/{new_n}, "
+                     f"${e.get('new_cost', 0):.2f} | {e['verdict'].split(' (')[0]} |")
+    return "\n".join(lines)
+
+
+def rlm_table(path: Path) -> str:
+    """The RLM vs truncation eval (tern.bench.rlm_eval), from its saved result file."""
+    d = json.loads(path.read_text())
+    lines = [f"Questions about one {d['log_chars'] / 1e6:.1f}M-character log; truncation keeps the first "
+             f"{d['truncation_chars'] / 1e6:.1f}M characters. Model {d['model']} via {d['provider']}.", "",
+             "| method | correct | cost |", "|---|---|---|"]
+    for k, label in (("truncation", "truncate and ask in one call"), ("rlm", "rlm_query (code over the full log)")):
+        r = d["summary"][k]
+        lines.append(f"| {label} | {r['correct']}/{r['of']} | ${r['cost']:.4f} |")
+    return "\n".join(lines)
+
+
+def splice_readme(readme: Path, report: str) -> bool:
+    """Replace the text between the report markers in the README, if they are there."""
+    start, end = "<!-- report:start -->", "<!-- report:end -->"
+    text = readme.read_text() if readme.exists() else ""
+    if start not in text or end not in text:
+        return False
+    head, rest = text.split(start, 1)
+    readme.write_text(head + start + "\n" + report + end + rest.split(end, 1)[1])
+    return True
+
+
 def svg_chart(points: list[tuple[str, float, float]], path: Path) -> None:
     """Pass rate (y) against mean cost per task (x), one dot per run. Plain SVG, no dependencies."""
     w, h, pad = 560, 360, 60
@@ -96,13 +145,23 @@ def main() -> int:
     p.add_argument("runs", nargs="+", help="final-test result folders, in order")
     p.add_argument("--ablation", action="append", default=[],
                    help="label:folder1,folder2 (practice comparisons); repeatable")
+    p.add_argument("--selfimprove", action="store_true", help="add the Phase 6B rounds table")
     args = p.parse_args()
     parts = [f"## Results ({LABEL})", "", results_table(args.runs), "", "### Per task", "",
              per_task_table(args.runs)]
     if args.ablation:
         groups = [(a.split(":", 1)[0], a.split(":", 1)[1].split(",")) for a in args.ablation]
         parts += ["", "## Ablations (practice tasks, not the final-test set)", "", ablation_table(groups)]
-    (ROOT / "bench" / "report.md").write_text("\n".join(parts) + "\n")
+    rlm = RESULTS / "rlm-vs-truncation.json"
+    if rlm.exists():
+        parts += ["", "## RLM vs truncation on a huge output", "", rlm_table(rlm)]
+    if args.selfimprove:
+        parts += ["", "## Self-improvement rounds (practice tasks)", "",
+                  selfimprove_table(ROOT / "bench" / "selfimprove" / "log.jsonl")]
+    report = "\n".join(parts) + "\n"
+    (ROOT / "bench" / "report.md").write_text(report)
+    if splice_readme(ROOT / "README.md", report.replace("## ", "### ")):
+        print("README.md results section updated", file=sys.stderr)
     points = []
     for name in args.runs:
         s = stats(load(name))
