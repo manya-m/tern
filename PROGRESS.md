@@ -259,3 +259,4 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   general bugs (empty reply counted as done; images pruned before being seen) but neither turned a
   failure into a pass in 2×5 trials. Branches selfimprove/r1 and /r2 kept for the record, not merged.
   Spend $21.26 of the $24 approved; practice trials 57/60. OpenRouter credit is $0.37.
+- 2026-12-29 User approved Phase 8: run v1 on the 30 final-test tasks twice (final-v1-a, final-v1-b); total spend must stay within $45.
