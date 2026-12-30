@@ -169,3 +169,23 @@ def test_report_splices_only_between_markers(tmp_path):
     plain = tmp_path / "plain.md"
     plain.write_text("no markers\n")
     assert not splice_readme(plain, "x") and plain.read_text() == "no markers\n"
+
+
+def test_battery_floor_applies_even_when_battery_is_allowed(monkeypatch):
+    import subprocess
+    import sys
+    import tern.bench.run as run
+    out = {"text": ""}
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, out["text"], ""))
+    batt = "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t{}%; discharging; 3:00 remaining\n"
+    monkeypatch.setenv("TERN_ALLOW_BATTERY", "1")
+    out["text"] = batt.format(73)
+    assert not run.on_battery()
+    out["text"] = batt.format(12)
+    assert run.on_battery()                      # too low: wait for AC
+    out["text"] = "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t12%; charging\n"
+    assert not run.on_battery()
+    monkeypatch.delenv("TERN_ALLOW_BATTERY")
+    out["text"] = batt.format(90)
+    assert run.on_battery()                      # default: always wait for AC

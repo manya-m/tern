@@ -1,0 +1,20 @@
+{
+  "task": "data-anonymization",
+  "split": "final",
+  "wall_sec": 3091.1,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.12621225900000005,
+  "prompt_tokens": 4331461,
+  "cached_tokens": 4192256,
+  "completion_tokens": 364945,
+  "calls": 97,
+  "turns": 52,
+  "agent_sec": 2843.5908354590647,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/data-anonymization/data-anonymization__3sz6hEp"
+}

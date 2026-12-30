@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -44,12 +45,24 @@ def account_credit() -> float | None:
         return None
 
 
+LOW_BATTERY_PCT = 20
+
+
+def battery_status(out: str) -> tuple[bool, int | None]:
+    """(on battery, charge %) from `pmset -g batt` output."""
+    m = re.search(r"(\d+)%", out)
+    return "Battery Power" in out, int(m.group(1)) if m else None
+
+
 def on_battery() -> bool:
-    """macOS only: True while running on battery (a low battery hibernates the Mac mid-trial)."""
-    if sys.platform != "darwin" or os.environ.get("TERN_ALLOW_BATTERY") == "1":
+    """macOS only: True if the next trial should wait for AC (a drained battery hibernates the Mac
+    mid-trial). With TERN_ALLOW_BATTERY=1 trials run on battery, but not below LOW_BATTERY_PCT."""
+    if sys.platform != "darwin":
         return False
-    out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
-    return "Battery Power" in out
+    on_batt, pct = battery_status(subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout)
+    if os.environ.get("TERN_ALLOW_BATTERY") == "1":
+        return on_batt and pct is not None and pct < LOW_BATTERY_PCT
+    return on_batt
 
 
 def practice_trials_used() -> int:
@@ -207,7 +220,8 @@ def main() -> int:
                   "Add credit and re-run the same command to resume.", file=sys.stderr)
             break
         if on_battery():
-            print("on battery power: waiting for AC before the next trial", flush=True)
+            print("on battery power (or below the low-battery floor): waiting for AC before the next trial",
+                  flush=True)
             while on_battery():
                 time.sleep(30)
         print(f"[{i}/{len(tasks)}] {task} ...", flush=True)

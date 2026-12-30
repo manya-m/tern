@@ -1,0 +1,20 @@
+{
+  "task": "bun-sourcemap-leak",
+  "split": "final",
+  "wall_sec": 373.2,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.018907596000000002,
+  "prompt_tokens": 196968,
+  "cached_tokens": 171264,
+  "completion_tokens": 55743,
+  "calls": 24,
+  "turns": 16,
+  "agent_sec": 304.3290686667897,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/bun-sourcemap-leak/bun-sourcemap-leak__KGGdvng"
+}

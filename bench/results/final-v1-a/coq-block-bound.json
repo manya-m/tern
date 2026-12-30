@@ -1,0 +1,20 @@
+{
+  "task": "coq-block-bound",
+  "split": "final",
+  "wall_sec": 753.7,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.044419274999999994,
+  "prompt_tokens": 1127289,
+  "cached_tokens": 1081600,
+  "completion_tokens": 131234,
+  "calls": 72,
+  "turns": 68,
+  "agent_sec": 732.1091900411993,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/coq-block-bound/coq-block-bound__uHoU4Bp"
+}
