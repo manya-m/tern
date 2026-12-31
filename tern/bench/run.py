@@ -28,6 +28,7 @@ SPLITS = ROOT / "bench" / "splits.json"
 RESULTS = ROOT / "bench" / "results"
 JOBS = ROOT / "jobs"
 AGENT = "tern.bench.harbor_agent:TernAgent"
+AGENTS = {"tern": AGENT, "tern-ts": "tern.bench.harbor_ts_agent:TernTsAgent"}  # tern-ts: the TypeScript port
 MAX_PRACTICE_TRIALS = 60  # raised from 50 by the user on 2026-12-24 (Phases 6A/6B)
 GRACE_SECONDS = 60  # our own stop comes this long before Harbor's agent timeout
 
@@ -84,7 +85,7 @@ def agent_timeout(task_dir: Path) -> float:
 
 
 def run_task(task: str, task_dir: Path, name: str, split: str, extra_ak: list[str],
-             agent_src: Path | None = None) -> dict[str, Any]:
+             agent_src: Path | None = None, agent: str = AGENT) -> dict[str, Any]:
     job_dir = JOBS / name
     trial_root = job_dir / task
     if trial_root.exists():  # a previous attempt was interrupted
@@ -93,7 +94,7 @@ def run_task(task: str, task_dir: Path, name: str, split: str, extra_ak: list[st
     timeout = agent_timeout(task_dir)
     cmd = [
         str(Path(sys.executable).parent / "harbor"), "run",
-        "-p", str(task_dir), "--agent", AGENT,
+        "-p", str(task_dir), "--agent", agent,
         "--ak", f"time_limit={max(timeout - GRACE_SECONDS, 60)}",
         "--ak", f"max_cost={BENCH_TRIAL_MAX_USD}",
         *[x for kv in extra_ak for x in ("--ak", kv)],
@@ -181,6 +182,8 @@ def main() -> int:
     p.add_argument("--only", help="comma-separated task names (must be in the split)")
     p.add_argument("--ak", action="append", default=[], help="extra agent kwarg key=value")
     p.add_argument("--agent-src", type=Path, help="run the tern code in this checkout instead of this one")
+    p.add_argument("--agent", choices=sorted(AGENTS), default="tern",
+                   help="tern (Python) or tern-ts (the TypeScript port, from $TERN_TS_DIR, default ~/tern-ts)")
     args = p.parse_args()
 
     if not os.environ.get("OPENROUTER_API_KEY"):
@@ -205,6 +208,7 @@ def main() -> int:
         meta.write_text(json.dumps({"split": args.split, "dataset": splits["dataset"], "model": s.model,
                                     "provider": s.provider, "agent_kwargs": args.ak,
                                     "agent_src": public(str(args.agent_src)) if args.agent_src else None,
+                                    "agent": args.agent,
                                     "started": time.strftime("%Y-%m-%dT%H:%M:%S")}, indent=2) + "\n")
 
     total_budget = Settings.from_env().total_budget
@@ -230,7 +234,8 @@ def main() -> int:
             while on_battery():
                 time.sleep(30)
         print(f"[{i}/{len(tasks)}] {task} ...", flush=True)
-        record = run_task(task, args.tasks_dir / task, args.name, args.split, args.ak, args.agent_src)
+        record = run_task(task, args.tasks_dir / task, args.name, args.split, args.ak, args.agent_src,
+                          AGENTS[args.agent])
         result_file.write_text(json.dumps(record, indent=2) + "\n")
         print(f"    {'PASS' if record['passed'] else 'fail'} · {record['status']} · "
               f"${record.get('cost_usd') or 0:.4f} · {record['wall_sec']:.0f}s", flush=True)
