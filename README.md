@@ -23,7 +23,7 @@ measured honestly along the way.
 ## Quick start
 
 ```bash
-uv tool install git+https://github.com/<you>/tern     # or: pipx install ., uv tool install .
+uv tool install git+https://github.com/manya-m/tern   # or, from a clone: uv tool install .
 export OPENROUTER_API_KEY=...                          # never committed or logged by tern
 tern                                                   # interactive
 tern -p "make the failing test in tests/test_api.py pass" --yes --max-cost 0.50   # headless
