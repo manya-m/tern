@@ -16,6 +16,10 @@ measured honestly along the way.
 - Any OpenAI-compatible API; measured with `deepseek/deepseek-v4.1-flash-1214` on OpenRouter
 - Hard spend limits in code: per run, per sub-agent, and a lifetime total
 
+![tern fixing two bugs in a small project, then the tests pass](demo/demo.gif)
+
+*Recorded with [vhs](https://github.com/charmbracelet/vhs) from `demo/demo.tape`: one real run, 33 s, $0.0014.*
+
 ## Quick start
 
 ```bash
