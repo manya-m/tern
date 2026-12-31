@@ -275,3 +275,11 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   trial was stopped before any model call, folders removed.
 - Phase 9 drafts (local, not published): README updated from generated results (headline, final
   table, review-gate table, lessons rewritten to match); bench/WRITEUP.md write-up + 3 resume bullets.
+- 2026-12-31 **Phase 9 done; published.** Public repo https://github.com/manya-m/tern (main, tags
+  v0-baseline and v1, branches selfimprove/r1 and /r2). History rewritten before the push: author
+  `Manya Lamba <manyalamba.xo@gmail.com>` on all commits, home paths → ~, PLAN.md removed (kept
+  locally, git-ignored); backup of the old history at ~/tern-backup-before-rewrite.git. gitleaks:
+  one documented false positive allowlisted (public CPython GPG fingerprint); CI green (tests +
+  secret scan). Demo GIF via vhs. scripts/e2e_check.sh: 21/21 live checks of the installed CLI pass
+  (first two runs failed one check that demanded edit_file; tern had fixed the file via bash, so
+  the check now tests the outcome). Total spend $27.37 of $45.
