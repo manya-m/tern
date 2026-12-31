@@ -179,6 +179,7 @@ Questions about one 5.2M-character log; truncation keeps the first 2.0M characte
 ```bash
 uv run pytest -q                                  # offline tests, local fake model API
 TERN_DOCKER_TESTS=1 uv run pytest tests/test_harbor_docker.py   # end-to-end in a container
+bash scripts/e2e_check.sh                         # 21 live checks of the installed CLI (~$0.01, real API)
 uv run --extra bench python -m tern.bench.run --split practice --name my-run   # needs Docker
 ```
 
