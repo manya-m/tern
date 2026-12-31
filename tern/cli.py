@@ -9,6 +9,7 @@ import sys
 from typing import Any
 
 from .agent import Agent, Events, RunResult
+from .approval import headline
 from .budget import Usage
 from .config import Settings
 from .llm import Completion, ToolCall
@@ -36,7 +37,10 @@ class PlainEvents(Events):
         sys.stdout.flush()
 
     def tool_start(self, call: ToolCall, args: dict[str, Any] | None) -> None:
-        print(f"\n› {call.name}: {summarize_args(call, args)}", file=sys.stderr, flush=True)
+        line = f"\n› {call.name}: {summarize_args(call, args)}"
+        if call.name == "bash" and args and args.get("description"):
+            line += f"\n  ({headline('bash', args)})"
+        print(line, file=sys.stderr, flush=True)
 
     def tool_end(self, call: ToolCall, result: str) -> None:
         first = result.strip().splitlines()[0][:150] if result.strip() else ""

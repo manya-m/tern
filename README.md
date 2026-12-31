@@ -8,7 +8,7 @@ choice measured.
 > ($0.15 per task, 97% of input tokens from cache). Adding a reviewer sub-agent, sub-agents and
 > RLM lifted the practice score but **lowered** the final one to 3/30, so they are opt-in.
 
-- ~2,650 lines of Python, two runtime dependencies (`httpx`, `rich`), 121 offline tests
+- ~2,650 lines of Python, two runtime dependencies (`httpx`, `rich`), 127 offline tests
 - Five tools: `bash`, `read_file`, `write_file`, `edit_file`, `view_image`
 - Opt-in: sub-agents (`--subagents`), a Recursive Language Model tool (`--rlm`) and an
   independent reviewer (`--review`)
@@ -28,8 +28,19 @@ tern -p "make the failing test pass" --yes --max-cost 0.50        # headless
 tern -p "what does big.log say about disk errors?" --rlm --yes    # with RLM
 ```
 
-Edits and commands ask for approval unless you pass `--yes`. Interactive commands: `/plan`,
-`/undo`, `/compact`, `/cost`, `/model`, `/clear`, `/resume`, `/help`.
+Edits and commands ask for approval unless you pass `--yes`, in plain words rather than raw bash:
+
+```
+● Delete the old build folder and reinstall the project
+    $ rm -rf build && pip install -e .
+    ⚠ deletes files
+    ⚠ installs software
+  Allow this command?  y = yes · n = no · a = allow all commands this session ›
+```
+
+The model writes a one-sentence description for every command (`tern/approval.py` adds the
+warnings), and file edits show a coloured diff. Interactive commands: `/plan`, `/undo`,
+`/compact`, `/cost`, `/model`, `/clear`, `/resume`, `/help`.
 
 ## How it works
 

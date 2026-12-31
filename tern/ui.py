@@ -11,6 +11,7 @@ from rich.markdown import Markdown
 from rich.text import Text
 
 from .agent import Events
+from .approval import headline, risks
 from .budget import Usage
 from .llm import Completion, ToolCall
 
@@ -99,7 +100,16 @@ class RichEvents(Events):
 
     def tool_start(self, call: ToolCall, args: dict[str, Any] | None) -> None:
         self._end_stream()
-        self.console.print(Text.assemble(("● ", "cyan"), (call.name, "bold"), " ", (summarize(call, args), "")))
+        if call.name == "bash" and args and "command" in args:
+            self.console.print(Text.assemble(("● ", "cyan"), (headline("bash", args), "bold")))
+            self.console.print(Text("    $ " + " ".join(str(args["command"]).split())[:300], style="dim"))
+            for warning in risks(str(args["command"])):
+                self.console.print(Text(f"    ⚠ {warning}", style="yellow"))
+            return
+        if args is None:
+            self.console.print(Text.assemble(("● ", "cyan"), (call.name, "bold"), " ", (summarize(call, args), "")))
+        else:
+            self.console.print(Text.assemble(("● ", "cyan"), (headline(call.name, args), "bold")))
         if args and call.name == "edit_file" and "old_string" in args and "new_string" in args:
             self.console.print(render_diff(diff_lines(str(args["old_string"]), str(args["new_string"]),
                                                       str(args.get("path", "")))))

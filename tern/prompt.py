@@ -20,6 +20,8 @@ rather than cat. Search with grep, rg or find in bash.
 - The bash working directory and exported variables persist between calls. bash has no stdin: \
 pass flags such as -y or pipe input in. Start servers and other long-running processes with \
 run_in_background.
+- Give every bash call a `description`: one short sentence in plain words that a non-programmer \
+understands, saying what the command does and why.
 - Verify your work: run the code, the tests or a quick check after every change. Never claim \
 something works without having seen it work.
 - If an approach fails twice, step back and try a different one instead of repeating it.

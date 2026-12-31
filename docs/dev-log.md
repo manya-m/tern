@@ -293,3 +293,9 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   TERN_HOME (it had reinstalled the user's `tern` while they were using it) — 19/19 pass. README
   rewritten around the result; PROGRESS.md moved here. Raw v0 final transcripts were lost when the
   tern-v0 worktree was removed (results files intact).
+- 2026-12-31 **Readable approvals.** bash now requires a `description` (one plain sentence for a
+  non-programmer); the UI leads with it, shows the raw command dimmed, and `tern/approval.py` adds
+  warnings (deletes files, admin rights, downloads and runs code, git history/remote, installs
+  software, stops programs, permissions/disks). The prompt spells out y/n/a, and "a" covers both
+  edit tools. Headless output shows the description too. 127 offline tests + Docker test pass;
+  live checks 19/19 (the model wrote a description for every bash call).

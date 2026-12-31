@@ -65,7 +65,7 @@ def test_repl_turn_shows_diff_and_footer_and_saves_session(api, settings, workdi
 
     repl, out = run(go())
     assert (workdir / "f.py").read_text() == "x = 2\n"
-    assert "● edit_file f.py" in out and "-x = 1" in out and "+x = 2" in out
+    assert "● Edit f.py" in out and "-x = 1" in out and "+x = 2" in out
     assert "Changed x to 2." in out  # markdown rendered (bold markers gone)
     assert "this turn $0.0002" in out and "session: 2 calls" in out
     saved = load_session(repl.session.id)

@@ -13,6 +13,7 @@ from rich.table import Table
 
 from .agent import Agent
 from .budget import Usage
+from .approval import question
 from .sessions import Session, list_sessions, load_session
 from .session import spend_log
 from .tools import Tool
@@ -22,7 +23,7 @@ HELP = """[bold]Commands[/]
   /help             show this help
   /cost             tokens and cost for this session, and total spend
   /model \\[name]     show the model, or switch to another one
-  /plan \[task]      toggle plan mode (read-only: investigate and propose a plan);
+  /plan \\[task]      toggle plan mode (read-only: investigate and propose a plan);
                     with a task, turn it on and send the task
   /undo             undo the last turn: restore files its edits changed and drop it
                     from the conversation (changes made through bash are not undone)
@@ -37,12 +38,13 @@ def make_approver(console: Console, auto: bool):
     always: set[str] = set()
 
     async def approve(tool: Tool, args: dict[str, Any]) -> bool:
-        if auto or tool.name in always:
+        kind = "edits" if tool.name in ("write_file", "edit_file") else tool.name  # "a" covers both edit tools
+        if auto or kind in always:
             return True
-        prompt = f"  [yellow]allow {tool.name}?[/] [bold]y[/]es / [bold]n[/]o / [bold]a[/]lways › "
+        prompt = f"  [yellow]{escape(question(tool.name))}[/] › "
         answer = (await asyncio.to_thread(console.input, prompt)).strip().lower()
         if answer in ("a", "always"):
-            always.add(tool.name)
+            always.add(kind)
             return True
         return answer in ("y", "yes")
 

@@ -43,7 +43,7 @@ reviewer's findings a concrete to-do list the agent must close, not advice it ca
 
 ## Resume bullets (draft)
 
-- Built **tern**, a terminal coding agent in Python (~2,650 lines, 121 offline tests) with
+- Built **tern**, a terminal coding agent in Python (~2,650 lines, 127 offline tests) with
   streaming tool use, opt-in sub-agents and a Recursive Language Model tool, and hard spend
   limits; 97% prompt-cache hit rate. Cut its tool set from 9 to 5 after measuring ~17,700 tool
   calls (70% were `bash`).

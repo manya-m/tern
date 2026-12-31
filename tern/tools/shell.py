@@ -78,8 +78,11 @@ TOOLS = [
         "and other long-running processes; it returns a pid and a log file. Avoid interactive "
         "commands: stdin is closed.",
         params(
-            ["command"],
+            ["command", "description"],
             command={"type": "string"},
+            description={"type": "string", "description": "One short sentence, in plain words a non-programmer "
+                         "understands, saying what this command does and why (e.g. 'Run the tests to check "
+                         "the fix'). The user sees it when approving."},
             timeout={"type": "number", "description": f"Seconds (default {DEFAULT_TIMEOUT}, max {MAX_TIMEOUT})"},
             run_in_background={"type": "boolean"},
         ),
