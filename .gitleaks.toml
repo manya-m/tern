@@ -1,0 +1,10 @@
+# gitleaks config: the default rules, plus one documented false positive.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = """GPG_KEY in the official python Docker image is the public fingerprint of the CPython \
+release managers' signing key (published on python.org). It appears in a self-improvement transcript \
+where tern ran `env` inside its sandbox. Not a secret."""
+regexTarget = "match"
+regexes = ['''GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305''']
