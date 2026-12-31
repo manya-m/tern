@@ -16,6 +16,6 @@
   "agent_sec": 8204.430415790994,
   "model": "deepseek/deepseek-v4.1-flash-1214",
   "provider": "stepfun/fp8",
-  "trial_dir": "jobs/final-v1-a/cad-model/cad-model__YaLe9vX",
+  "trial_dir": "jobs/final-v1-infra-failures/final-v1-a__cad-model/cad-model__YaLe9vX",
   "slept_sec": 5853
 }

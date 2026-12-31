@@ -266,3 +266,4 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   Before publishing: commit author email is a local hostname address, and results files contain
   /Users/... paths. README draft with results spliced in by `tern.bench.report` (new: RLM eval
   table, 6B rounds table, README marker splicing; +3 tests). v1 numbers pending.
+- 2026-12-31 User decided against a second final run: Phase 8 reports final-v1-a only (one run of 30), next to final-v0. A watcher stops final-v1-b the moment it starts.
