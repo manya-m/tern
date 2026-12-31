@@ -278,7 +278,7 @@ class Agent:
 
     async def _snapshot(self, tool: Tool, args: dict[str, Any]) -> None:
         cp = self.checkpoints[-1]
-        if tool.name in ("bash", "terminal"):
+        if tool.name == "bash":
             cp.shell_used = True
         elif tool.name in EDIT_TOOLS and "path" in args:
             path = self.ctx.resolve(args["path"])

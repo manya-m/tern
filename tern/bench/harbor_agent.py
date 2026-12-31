@@ -25,7 +25,6 @@ from ..llm import Completion, ToolCall
 from ..budget import Usage
 from ..session import build_agent
 from ..tools.shell import kill_background
-from ..tools.terminal import close_all
 from .guard import guarded
 from .harbor_exec import HarborExec
 
@@ -83,7 +82,7 @@ class TernAgent(BaseAgent):
 
     def __init__(self, logs_dir: Path, model_name: str | None = None, *args: Any,
                  max_cost: Any = None, time_limit: Any = None, finish_gate: Any = True,
-                 reasoning: Any = None, subagents: Any = True, rlm: Any = True, review: Any = True,
+                 reasoning: Any = None, subagents: Any = False, rlm: Any = False, review: Any = False,
                  **kwargs: Any) -> None:
         super().__init__(logs_dir, model_name, *args, **kwargs)
         requested = _float(max_cost) or BENCH_TRIAL_MAX_USD
@@ -114,7 +113,6 @@ class TernAgent(BaseAgent):
         settings.auto_approve = True  # only ever inside the task container
         settings.finish_gate = self.finish_gate
         settings.subagents = self.subagents
-        settings.web = False  # web tools are never available in benchmark mode
         settings.rlm = self.rlm
         settings.review_gate = self.review
         if self.reasoning:
@@ -149,7 +147,6 @@ class TernAgent(BaseAgent):
                                 "model": settings.model, "provider": settings.provider}
             try:
                 await kill_background(agent.ctx)
-                await close_all(agent.ctx)
             finally:
                 await agent.client.aclose()
 

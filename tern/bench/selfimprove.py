@@ -180,7 +180,7 @@ async def propose(round_no: int, sources: list[str]) -> int:
     print(f"round {round_no}: container {container}, {len(rows)} failed transcripts, sandbox {work}")
 
     settings = Settings.from_env()
-    settings.max_cost, settings.time_limit, settings.finish_gate, settings.web = MAX_COST, TIME_LIMIT, True, False
+    settings.max_cost, settings.time_limit, settings.finish_gate = MAX_COST, TIME_LIMIT, True
     agent = await build_agent(settings, cwd="/work/src", exec=DockerExec(container, "/work/src"),
                               state_dir="/tmp/.tern", extra_instructions=None, tool_wrapper=guarded)
     try:

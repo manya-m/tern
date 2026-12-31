@@ -57,8 +57,6 @@ def summarize(call: ToolCall, args: dict[str, Any] | None) -> str:
     for key in ("command", "path", "pattern", "action"):
         if key in args:
             text = " ".join(str(args[key]).split())
-            if call.name == "terminal" and args.get("text"):
-                text += f" {args['text']!r}"
             return text[:100] + ("…" if len(text) > 100 else "")
     return ""
 

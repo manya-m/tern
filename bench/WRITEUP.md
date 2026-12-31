@@ -2,7 +2,7 @@
 
 *Draft for review. All numbers come from files in `bench/results/` and `bench/selfimprove/log.jsonl`.*
 
-I built **tern**, a terminal coding agent in about 3,000 lines of Python, to see how far a small,
+I built **tern**, a terminal coding agent in about 2,650 lines of Python, to see how far a small,
 cheap model could get on Terminal-Bench 4.1 tasks, and to measure every change instead of
 guessing.
 
@@ -33,14 +33,20 @@ were genuine, general bug fixes: an empty reply was counted as "done", and image
 from context before the model saw them. Both passed every test, and both were rejected because
 neither raised the practice score.
 
+**Then I cut what the data said was unused.** Across 61 benchmark trials and about 17,700 tool
+calls, 70% were `bash`; `grep`, `find_files`, a todo list and a tmux terminal were used a handful
+of times or never. I removed them, and made sub-agents, RLM and the reviewer opt-in flags, so the
+default agent is the lean setup that scored best.
+
 **What I would do differently:** a larger practice set before choosing defaults, and making the
 reviewer's findings a concrete to-do list the agent must close, not advice it can ignore.
 
 ## Resume bullets (draft)
 
-- Built **tern**, a terminal coding agent in Python (~3,000 lines, 126 offline tests) with
-  streaming tool use, sub-agents, a Recursive Language Model tool and hard per-run spend limits;
-  97% prompt-cache hit rate.
+- Built **tern**, a terminal coding agent in Python (~2,650 lines, 121 offline tests) with
+  streaming tool use, opt-in sub-agents and a Recursive Language Model tool, and hard spend
+  limits; 97% prompt-cache hit rate. Cut its tool set from 9 to 5 after measuring ~17,700 tool
+  calls (70% were `bash`).
 - Benchmarked it on a 30-task subset of Terminal-Bench 4.1 (self-reported): **6/30 at $0.15 per
   task**; ran controlled ablations and reported that a reviewer sub-agent that helped on practice
   tasks lowered the final score (3/30).

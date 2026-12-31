@@ -15,14 +15,11 @@ RULES = """# Working rules
 - Work on your own until the task is completely done. If something is ambiguous, pick the most \
 reasonable reading, state it, and carry on.
 - Look before you change things: read the relevant files and follow the conventions already there.
-- Use edit_file for small changes to existing files and write_file for new files. Use read_file, \
-grep and find_files rather than cat, grep or find in bash. You may call several read-only tools \
-at once.
+- Use edit_file for small changes to existing files and write_file for new files, and read_file \
+rather than cat. Search with grep, rg or find in bash.
 - The bash working directory and exported variables persist between calls. bash has no stdin: \
-pass flags such as -y, and use the terminal tool for programs that need interactive input \
-(REPLs, prompts, TUIs). Start servers and other long-running processes with run_in_background.
-- For tasks with several steps or requirements, keep a todo list with todo_write and mark items \
-done only after checking them.
+pass flags such as -y or pipe input in. Start servers and other long-running processes with \
+run_in_background.
 - Verify your work: run the code, the tests or a quick check after every change. Never claim \
 something works without having seen it work.
 - If an approach fails twice, step back and try a different one instead of repeating it.
@@ -31,17 +28,14 @@ something works without having seen it work.
 changed and how you checked it."""
 
 SUBAGENT_RULES = """# Sub-agents
-- You can hand self-contained jobs to fresh sub-agents with the task tool; you get back only their \
-short report, which keeps your own context small and focused.
-- At the start of a task with long instructions, many files or unfamiliar code, send one or more \
-explore sub-agents to read and summarise the material (what exists, where, formats, constraints) \
-before you build anything. Give each a precise question.
-- Use a reviewer sub-agent to check a finished piece of work against its requirements."""
+- The task tool starts a fresh copy of you (same tools, empty history) on a self-contained job and \
+returns only its final reply, which keeps your own context small. Use it for side jobs such as \
+reading and summarising a lot of material, or checking finished work independently."""
 
 RLM_RULES = """# Large files and outputs
 - For files or outputs too large to read (big logs, data dumps, long test output), use rlm_query \
 with the path and a precise question: a separate model explores the whole file with code and \
-returns only the answer. Prefer grep for simple lookups."""
+returns only the answer. Use grep in bash for simple lookups."""
 
 NOTES_FILES = ("AGENTS.md", "CLAUDE.md")
 MAX_NOTES = 20_000
@@ -51,7 +45,7 @@ async def gather_environment(ctx: ToolContext) -> str:
     probe = (
         "echo \"os: $(uname -sm)\"; echo \"user: $(whoami)\"; "
         "git rev-parse --is-inside-work-tree >/dev/null 2>&1 && echo 'git repo: yes' || echo 'git repo: no'; "
-        "printf 'available:'; for c in python3 pip node npm gcc make cargo go java rg tmux; do "
+        "printf 'available:'; for c in python3 pip node npm gcc make cargo go java rg; do "
         "command -v $c >/dev/null 2>&1 && printf ' %s' $c; done; echo"
     )
     out, _ = await ctx.sh(f"cd {shlex.quote(ctx.cwd)} && {probe}", timeout=20)

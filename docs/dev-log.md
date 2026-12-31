@@ -283,3 +283,13 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   secret scan). Demo GIF via vhs. scripts/e2e_check.sh: 21/21 live checks of the installed CLI pass
   (first two runs failed one check that demanded edit_file; tern had fixed the file via bash, so
   the check now tests the outcome). Total spend $27.37 of $45.
+- 2026-12-31 **Lean v2 (not re-benchmarked).** Tool usage over 61 trials (bench/results/tool-usage.json):
+  70% bash; grep/find_files 7 calls, todo_write 4, terminal 0. Removed grep, find_files, terminal,
+  todo_write and the web tools; the task tool is now only the Step 8 fresh-copy design (explore/
+  worker/reviewer types removed); sub-agents, RLM and the review gate are opt-in (`--subagents`,
+  `--rlm`, `--review`; harbor kwargs default false), because the lean setup scored best on the final
+  test. Headless prints `[review] …` when the review gate runs. Agent 3,008 → 2,647 lines; 121
+  offline tests + Docker test pass; scripts/e2e_check.sh now runs tern from the repo with its own
+  TERN_HOME (it had reinstalled the user's `tern` while they were using it) — 19/19 pass. README
+  rewritten around the result; PROGRESS.md moved here. Raw v0 final transcripts were lost when the
+  tern-v0 worktree was removed (results files intact).

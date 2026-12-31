@@ -82,13 +82,14 @@ def test_report_tables_and_chart_come_from_result_files(tmp_path, monkeypatch):
     assert "<circle" in (tmp_path / "c.svg").read_text()
 
 
-def test_benchmark_defaults_turn_on_subagents_rlm_and_review():
+def test_benchmark_defaults_are_the_lean_agent():
+    """v0's lean setup scored best on the final test (6/30 vs 3/30), so the extras are opt-in."""
     import inspect
     from tern.bench.harbor_agent import TernAgent
     sig = inspect.signature(TernAgent.__init__)
-    assert sig.parameters["subagents"].default is True
-    assert sig.parameters["rlm"].default is True
-    assert sig.parameters["review"].default is True
+    assert sig.parameters["subagents"].default is False
+    assert sig.parameters["rlm"].default is False
+    assert sig.parameters["review"].default is False
 
 
 def test_selfimprove_patch_drops_caches_and_applies(tmp_path):
@@ -197,3 +198,13 @@ def test_public_hides_the_home_folder():
     home = str(Path.home())
     assert public(f"{home}/tern-si/r1 and {home}/tern") == "~/tern-si/r1 and ~/tern"
     assert home not in public(f"error at {home}/x")
+
+
+def test_report_tool_usage_reads_the_saved_file(tmp_path, monkeypatch):
+    import json
+    import tern.bench.report as rep
+    monkeypatch.setattr(rep, "RESULTS", tmp_path)
+    (tmp_path / "tool-usage.json").write_text(json.dumps(
+        {"runs": ["a"], "trials": 4, "calls": {"bash": 30, "read_file": 10}, "trials_using": {"bash": 4, "read_file": 2}}))
+    table = rep.tool_usage(["a"])
+    assert "| `bash` | 30 | 75.0% | 4/4 |" in table and "| `read_file` | 10 | 25.0% | 2/4 |" in table

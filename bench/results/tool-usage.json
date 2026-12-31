@@ -1,0 +1,34 @@
+{
+ "runs": [
+  "final-v1-a",
+  "phase6-ref-a",
+  "phase6-ref-b",
+  "phase6a-integrated",
+  "phase6a-review80",
+  "phase6a-review80-b",
+  "practice-01"
+ ],
+ "trials": 61,
+ "calls": {
+  "bash": 12345,
+  "write_file": 140,
+  "todo_write": 4,
+  "read_file": 965,
+  "edit_file": 45,
+  "view_image": 4204,
+  "find_files": 4,
+  "grep": 3,
+  "task": 2
+ },
+ "trials_using": {
+  "bash": 61,
+  "write_file": 21,
+  "todo_write": 3,
+  "read_file": 41,
+  "edit_file": 7,
+  "view_image": 16,
+  "find_files": 3,
+  "grep": 2,
+  "task": 2
+ }
+}

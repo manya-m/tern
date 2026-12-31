@@ -15,7 +15,6 @@ from .llm import Completion, ToolCall
 from .session import build_agent, spend_log
 from .tools import Tool
 from .tools.shell import kill_background
-from .tools.terminal import close_all
 
 EXIT_CODES = {"done": 0, "error": 1, "budget": 2, "time": 3, "max_turns": 4}
 
@@ -89,11 +88,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                    help="headless: don't make the model re-check requirements before finishing")
     p.add_argument("-y", "--yes", action="store_true", help="approve every tool call without asking")
     p.add_argument("--cwd", help="working directory (default: current)")
-    p.add_argument("--no-web", action="store_true", help="leave out the web_search and web_fetch tools")
-    p.add_argument("--no-subagents", action="store_true", help="leave out the task tool (sub-agents)")
-    p.add_argument("--no-rlm", action="store_true", help="leave out the rlm_query tool")
-    p.add_argument("--no-review", action="store_true",
-                   help="headless: finish with a self-check instead of an independent reviewer sub-agent")
+    p.add_argument("--subagents", action="store_true", help="add the task tool: fresh sub-agents for side jobs")
+    p.add_argument("--rlm", action="store_true", help="add rlm_query: answer questions about huge files with code")
+    p.add_argument("--review", action="store_true",
+                   help="headless: an independent reviewer sub-agent checks the work before finishing")
     p.add_argument("--resume", metavar="ID", help="interactive: continue a saved session")
     p.add_argument("--spend", action="store_true", help="print the total logged API spend and exit")
     return p.parse_args(argv)
@@ -113,10 +111,9 @@ def settings_from(args: argparse.Namespace) -> Settings:
     s.time_limit = args.time_limit
     s.auto_approve = args.yes
     s.finish_gate = args.task is not None and not args.no_finish_gate
-    s.web = not args.no_web
-    s.subagents = not args.no_subagents
-    s.rlm = not args.no_rlm
-    s.review_gate = not args.no_review
+    s.subagents = s.subagents or args.subagents
+    s.rlm = s.rlm or args.rlm
+    s.review_gate = s.review_gate or args.review
     return s
 
 
@@ -125,7 +122,6 @@ async def run_headless(agent: Agent, task: str) -> RunResult:
         return await agent.run(task)
     finally:
         await kill_background(agent.ctx)
-        await close_all(agent.ctx)
         await agent.client.aclose()
 
 
@@ -147,7 +143,6 @@ async def interactive(settings: Settings, args: argparse.Namespace) -> int:
         await repl.loop()
     finally:
         await kill_background(agent.ctx)
-        await close_all(agent.ctx)
         await agent.client.aclose()
     return 0
 
@@ -170,6 +165,8 @@ def main(argv: list[str] | None = None) -> int:
         agent = await build_agent(settings, cwd=args.cwd, events=PlainEvents(), approver=approver)
         agent.max_turns = args.max_turns
         result = await run_headless(agent, args.task)
+        if agent.review_outcome:  # --review: show what the independent reviewer did
+            print(f"\n[review] {agent.review_outcome}", file=sys.stderr)
         note = f" ({result.error})" if result.error else ""
         print(f"\n[{result.status}{note}] {result.turns} turns · {result.elapsed:.0f}s · "
               f"{usage_line(result.usage)}", file=sys.stderr)

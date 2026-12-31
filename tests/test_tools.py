@@ -19,8 +19,8 @@ def call(name: str, ctx, **args) -> str:
 
 def test_tool_schemas_are_stable_and_read_only_flags():
     names = [t.name for t in default_tools()]
-    assert names == ["read_file", "write_file", "edit_file", "grep", "find_files", "bash", "terminal", "todo_write"]
-    assert {t.name for t in default_tools() if t.read_only} == {"read_file", "grep", "find_files", "todo_write"}
+    assert names == ["read_file", "write_file", "edit_file", "bash"]
+    assert {t.name for t in default_tools() if t.read_only} == {"read_file"}
     assert default_tools()[0].schema() == default_tools()[0].schema()
 
 
@@ -57,20 +57,6 @@ def test_edit_file_requires_exact_unique_match(ctx, workdir: Path):
     out = call("edit_file", ctx, path="a.py", old_string="y = 1", new_string="y = 2")
     assert "line 2" in out
     assert f.read_text() == "x = 1\ny = 2\nx = 1\n"
-
-
-def test_grep_and_find(ctx, workdir: Path):
-    (workdir / "src").mkdir()
-    (workdir / "src/a.py").write_text("def hello():\n    return 1\n")
-    (workdir / "src/b.txt").write_text("hello world\n")
-    (workdir / "node_modules").mkdir()
-    (workdir / "node_modules/x.py").write_text("hello\n")
-    out = call("grep", ctx, pattern="hel+o", glob="*.py")
-    assert "src/a.py:1:def hello():" in out and "b.txt" not in out and "node_modules" not in out
-    assert call("grep", ctx, pattern="nomatch_xyz") == "No matches."
-    found = call("find_files", ctx, pattern="*.py")
-    assert found.strip().endswith("src/a.py") and "node_modules" not in found
-    assert call("find_files", ctx, pattern="src/*.txt").strip().endswith("src/b.txt")
 
 
 def test_bash_keeps_cwd_and_env_between_calls(ctx, workdir: Path):

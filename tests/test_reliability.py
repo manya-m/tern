@@ -1,13 +1,10 @@
 from __future__ import annotations
 
-import shutil
 import time
 
-import pytest
 
 from tern.nudges import FINISH_GATE, LoopDetector, failed
 from tern.tools import ToolError, default_tools
-from tern.tools.terminal import close_all
 
 from .conftest import run
 from .fake_api import default_usage, text_reply, tool_reply
@@ -18,58 +15,6 @@ TOOLS = {t.name: t for t in default_tools()}
 
 def call(name, ctx, **args):
     return run(TOOLS[name].run(args, ctx))
-
-
-# --- terminal (tmux) ---------------------------------------------------------
-
-needs_tmux = pytest.mark.skipif(shutil.which("tmux") is None, reason="tmux not installed")
-
-
-@needs_tmux
-def test_terminal_drives_an_interactive_program(ctx):
-    try:
-        out = call("terminal", ctx, action="start", command="python3 -q", wait=1.5)
-        assert ">>>" in out
-        call("terminal", ctx, action="send", text="x = 6 * 7", wait=0.5)
-        out = call("terminal", ctx, action="send", text="print(x)", wait=0.8)
-        assert "42" in out
-        # an interactive prompt that bash (stdin closed) could not answer
-        call("terminal", ctx, action="send", key="C-d", wait=0.5)
-        call("terminal", ctx, action="send", text="read -p 'name? ' n && echo hello-$n", wait=0.5)
-        out = call("terminal", ctx, action="send", text="tern", wait=0.8)
-        assert "hello-tern" in out
-        assert "Closed" in call("terminal", ctx, action="close")
-    finally:
-        run(close_all(ctx))
-
-
-@needs_tmux
-def test_terminal_keeps_shell_state_and_rejects_bad_input(ctx, workdir):
-    try:
-        call("bash", ctx, command="export TERN_T=99")
-        out = call("terminal", ctx, action="start", command="echo $TERN_T; pwd", session="s1")
-        assert "99" in out and workdir.name in out
-        with pytest.raises(ToolError, match="no terminal session"):
-            call("terminal", ctx, action="read", session="nope")
-        with pytest.raises(ToolError, match="session names"):
-            call("terminal", ctx, action="read", session="bad;touch injected1")
-        with pytest.raises(ToolError, match="key must be"):
-            call("terminal", ctx, action="send", key="C-c;touch injected2", session="s1")
-        assert not (workdir / "injected1").exists() and not (workdir / "injected2").exists()
-    finally:
-        run(close_all(ctx))
-
-
-# --- todo ----------------------------------------------------------------------
-
-def test_todo_list_replaces_and_renders(ctx):
-    out = call("todo_write", ctx, todos=[{"content": "write parser", "status": "done"},
-                                          {"content": "add tests", "status": "in_progress"},
-                                          {"content": "update docs", "status": "pending"}])
-    assert out.splitlines()[:3] == ["[x] write parser", "[~] add tests", "[ ] update docs"]
-    assert "(2 of 3 not done)" in out and len(ctx.todos) == 3
-    with pytest.raises(ToolError):
-        call("todo_write", ctx, todos=[{"content": "", "status": "done"}])
 
 
 # --- loop detection ---------------------------------------------------------------

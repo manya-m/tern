@@ -12,7 +12,7 @@ def test_headless_run(api, workdir, monkeypatch, capsys):
               text_reply("I think I'm done."),  # the finish gate asks for one more check
               text_reply("Wrote out.txt."))
     code = main(["-p", "write 42 to out.txt", "--cwd", str(workdir), "--yes", "--max-cost", "0.5",
-                 "--time-limit", "60", "--model", "x/y", "--provider", "deepseek", "--no-review"])
+                 "--time-limit", "60", "--model", "x/y", "--provider", "deepseek"])
     out, err = capsys.readouterr()
     assert code == 0
     assert (workdir / "out.txt").read_text() == "42"
@@ -23,16 +23,26 @@ def test_headless_run(api, workdir, monkeypatch, capsys):
     assert "Before you finish" in api.requests[2]["messages"][-1]["content"]
 
 
-def test_headless_defaults_turn_on_subagents_rlm_and_review(api, workdir, monkeypatch, capsys):
+def test_headless_default_is_the_lean_agent(api, workdir, monkeypatch, capsys):
+    monkeypatch.setenv("TERN_BASE_URL", api.url)
+    api.queue(text_reply("Done."), text_reply("Checked."))  # claim, then the self-check finish gate
+    assert main(["-p", "x", "--cwd", str(workdir), "--max-cost", "0.5"]) == 0
+    tools = [t["function"]["name"] for t in api.requests[0]["tools"]]
+    assert tools == ["read_file", "write_file", "edit_file", "bash", "view_image"]
+    assert len(api.requests) == 2  # no reviewer sub-agent
+
+
+def test_opt_in_flags_add_subagents_rlm_and_review(api, workdir, monkeypatch, capsys):
     monkeypatch.setenv("TERN_BASE_URL", api.url)
     api.queue(text_reply("Done."),                                   # claim
               text_reply("NO PROBLEMS FOUND"),                       # reviewer sub-agent
               text_reply("Final."))
-    assert main(["-p", "x", "--cwd", str(workdir), "--max-cost", "0.5", "--no-web"]) == 0
+    assert main(["-p", "x", "--cwd", str(workdir), "--max-cost", "0.5", "--subagents", "--rlm", "--review"]) == 0
     tools = [t["function"]["name"] for t in api.requests[0]["tools"]]
     assert "task" in tools and "rlm_query" in tools
     assert "You are a sub-agent (verifier)" in api.requests[1]["messages"][0]["content"]
     assert "an independent reviewer" in api.requests[2]["messages"][-1]["content"]
+    assert "[review] [verifier sub-agent finished: done" in capsys.readouterr().err
 
 
 def test_headless_without_yes_refuses_writes(api, workdir, monkeypatch, capsys):

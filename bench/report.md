@@ -44,9 +44,9 @@
 
 | configuration | trials | passed | total cost | cost / trial |
 |---|---|---|---|---|
-| no sub-agents/RLM/review (reference) | 10 | 0 | $3.21 | $0.321 |
+| lean agent (reference) | 10 | 0 | $3.21 | $0.321 |
 | + sub-agents, RLM, 30-step review gate | 5 | 0 | $1.55 | $0.309 |
-| + sub-agents, RLM, 80-step review gate (v1 default) | 10 | 2 | $2.66 | $0.266 |
+| + sub-agents, RLM, 80-step review gate (v1) | 10 | 2 | $2.66 | $0.266 |
 
 ### Review gate in final-v1-a
 
@@ -73,3 +73,19 @@ Questions about one 5.2M-character log; truncation keeps the first 2.0M characte
 |---|---|---|---|---|---|
 | 1 | an empty model reply was treated as a finished answer | $0.125 | 2/10, $2.66 | 1/9, $2.92 | rejected: not better |
 | 2 | freshly viewed images were pruned before the model saw them | $0.114 | 2/10, $2.66 | 1/9, $2.73 | rejected: not better |
+
+## Tool usage
+
+Tool calls across 61 benchmark trials (v1 final run and all practice runs).
+
+| tool | calls | share | trials that used it |
+|---|---|---|---|
+| `bash` | 12,345 | 69.7% | 61/61 |
+| `view_image` | 4,204 | 23.7% | 16/61 |
+| `read_file` | 965 | 5.4% | 41/61 |
+| `write_file` | 140 | 0.8% | 21/61 |
+| `edit_file` | 45 | 0.3% | 7/61 |
+| `todo_write` | 4 | 0.0% | 3/61 |
+| `find_files` | 4 | 0.0% | 3/61 |
+| `grep` | 3 | 0.0% | 2/61 |
+| `task` | 2 | 0.0% | 2/61 |

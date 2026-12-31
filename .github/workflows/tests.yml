@@ -11,8 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - name: Install tmux (terminal tool tests)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq tmux
       - name: Install dependencies
         run: uv sync --extra bench
       - name: Run tests

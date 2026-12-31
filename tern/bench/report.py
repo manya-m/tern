@@ -132,6 +132,40 @@ def review_breakdown(name: str) -> str:
     return "\n".join(lines)
 
 
+def tool_usage(names: list[str]) -> str:
+    """How often the model called each tool across runs, saved to bench/results/tool-usage.json.
+
+    Reads trial transcripts under jobs/ (not committed), so the saved file is what reports cite."""
+    saved = RESULTS / "tool-usage.json"
+    if not saved.exists():
+        calls: dict[str, int] = {}
+        runs_using: dict[str, int] = {}
+        n = 0
+        for name in names:
+            for r in load(name):
+                t = Path(r["trial_dir"]) / "agent" / "transcript.json"
+                if not t.exists():
+                    continue
+                n += 1
+                seen = set()
+                for m in json.loads(t.read_text()):
+                    for x in (m.get("tool_calls") or []) if m["role"] == "assistant" else []:
+                        k = x["function"]["name"]
+                        calls[k] = calls.get(k, 0) + 1
+                        seen.add(k)
+                for k in seen:
+                    runs_using[k] = runs_using.get(k, 0) + 1
+        saved.write_text(json.dumps({"runs": names, "trials": n, "calls": calls, "trials_using": runs_using},
+                                    indent=1) + "\n")
+    d = json.loads(saved.read_text())
+    total = sum(d["calls"].values()) or 1
+    lines = [f"Tool calls across {d['trials']} benchmark trials (v1 final run and all practice runs).", "",
+             "| tool | calls | share | trials that used it |", "|---|---|---|---|"]
+    for k, v in sorted(d["calls"].items(), key=lambda kv: -kv[1]):
+        lines.append(f"| `{k}` | {v:,} | {v / total:.1%} | {d['trials_using'].get(k, 0)}/{d['trials']} |")
+    return "\n".join(lines)
+
+
 def splice_readme(readme: Path, report: str) -> bool:
     """Replace the text between the report markers in the README, if they are there."""
     start, end = "<!-- report:start -->", "<!-- report:end -->"
@@ -176,9 +210,11 @@ def main() -> int:
                    help="label:folder1,folder2 (practice comparisons); repeatable")
     p.add_argument("--selfimprove", action="store_true", help="add the Phase 6B rounds table")
     p.add_argument("--review", help="run whose review-gate outcomes to tabulate")
+    p.add_argument("--tool-usage", default="", help="comma-separated runs to count tool calls over")
     args = p.parse_args()
-    parts = [f"## Results ({LABEL})", "", results_table(args.runs), "", "### Per task", "",
-             per_task_table(args.runs)]
+    parts = [f"## Results ({LABEL})", "", results_table(args.runs), "",
+             "Per-task results: [bench/report.md](bench/report.md)."]
+    per_task = ["", "### Per task", "", per_task_table(args.runs)]
     if args.ablation:
         groups = [(a.split(":", 1)[0], a.split(":", 1)[1].split(",")) for a in args.ablation]
         parts += ["", "## Ablations (practice tasks, not the final-test set)", "", ablation_table(groups)]
@@ -190,8 +226,11 @@ def main() -> int:
     if args.selfimprove:
         parts += ["", "## Self-improvement rounds (practice tasks)", "",
                   selfimprove_table(ROOT / "bench" / "selfimprove" / "log.jsonl")]
+    if args.tool_usage:
+        parts += ["", "## Tool usage", "", tool_usage(args.tool_usage.split(","))]
     report = "\n".join(parts) + "\n"
-    (ROOT / "bench" / "report.md").write_text(report)
+    (ROOT / "bench" / "report.md").write_text(report.replace(
+        "Per-task results: [bench/report.md](bench/report.md).", "\n".join(per_task).strip()))
     if splice_readme(ROOT / "README.md", report.replace("## ", "### ")):
         print("README.md results section updated", file=sys.stderr)
     points = []

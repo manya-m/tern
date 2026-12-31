@@ -21,30 +21,20 @@ from .tools.base import params
 if TYPE_CHECKING:
     from .agent import Agent
 
-READ_ONLY_TOOLS = ("read_file", "grep", "find_files")
 REPORT_CHARS = 4_000
 DEFAULT_STEPS, MAX_STEPS = 25, 60
 DEFAULT_COST, MAX_COST = 0.05, 0.15
 
 ROLES = {
-    "explore": ("Investigate and report facts. You can only read files and search; you cannot change "
-                "anything or run commands. Answer the question you were given with specific paths, "
-                "line numbers, names and values."),
-    "worker": ("Carry out the job you were given, then verify it. You can edit files and run commands. "
-               "Stay inside the scope of the job."),
     "verifier": ("Independently check finished work against its task. You can read files, search, and "
                  "run commands with bash to test the work (run programs, compare outputs, check formats), "
                  "but do not modify, create or delete anything outside /tmp. Be concrete and skeptical: "
                  "the agent that did the work believes it is correct, and your job is to find where it "
                  "is not."),
-    "reviewer": ("Review the work described in your job and look for mistakes: unmet requirements, wrong "
-                 "paths or formats, bugs, missing edge cases. You can only read files and search. List "
-                 "concrete problems with evidence, or say clearly that you found none."),
 }
 
 
-TOOL_ROLES = ("general", "explore", "worker", "reviewer")  # what the task tool offers; "verifier" is the gate's
-REVIEW_TOOLS = READ_ONLY_TOOLS + ("bash",)
+REVIEW_TOOLS = ("read_file", "view_image", "bash")  # the review gate's verifier
 REVIEW_STEPS, REVIEW_MAX_COST, REVIEW_SHARE = 80, 0.08, 0.16  # cap: min($0.08, 16% of the run's cap)
 MAX_TASK_CHARS = 30_000
 NO_PROBLEMS = "NO PROBLEMS FOUND"
@@ -183,9 +173,6 @@ async def final_report(child: Agent) -> str:
 
 def make_task_tool(parent: Agent) -> Tool:
     async def run(args: dict[str, Any], ctx: ToolContext) -> str:
-        role = args.get("type") or "general"
-        if role not in TOOL_ROLES:
-            raise ToolError(f"type must be one of {', '.join(TOOL_ROLES)}")
         if not str(args.get("description") or "").strip():
             raise ToolError("description is empty: give the job a short (3-5 word) label")
         job = str(args.get("prompt") or "").strip()
@@ -193,25 +180,21 @@ def make_task_tool(parent: Agent) -> Tool:
             raise ToolError("prompt is empty: describe the job and what the report should contain")
         steps = min(int(args.get("max_steps") or DEFAULT_STEPS), MAX_STEPS)
         cap = min(float(args.get("max_cost") or DEFAULT_COST), MAX_COST)
-        allowed = READ_ONLY_TOOLS if role in ("explore", "reviewer") else None
-        r = await run_subagent(parent, role, job, steps, cap, allowed)
+        r = await run_subagent(parent, "general", job, steps, cap, None)
         if r.status == "done":
             return r.report  # the sub-agent's final text
-        return f"{r.header(role)}\n{r.report}"  # stopped early: say why, then what it had
+        return f"{r.header('general')}\n{r.report}"  # stopped early: say why, then what it had
 
     return Tool(
         "task",
         "Start a fresh sub-agent for a self-contained job and get back its final reply. It starts "
         "with an empty history (it does not see this conversation), so give it everything it needs "
         "in `prompt`. By default it has your tools (except this one) and runs without asking for "
-        "approval. Optional types: explore (read-only: find files, read code, answer questions), "
-        "worker (can edit and run commands), reviewer (read-only: check finished work against the "
-        "requirements). Use it to keep large investigations out of your own context.",
+        "approval. Use it to keep large investigations out of your own context.",
         params(
             ["description", "prompt"],
             description={"type": "string", "description": "A short (3-5 word) label for the job"},
             prompt={"type": "string", "description": "The full job description and what to report"},
-            type={"type": "string", "enum": list(TOOL_ROLES)},
             max_steps={"type": "integer", "description": f"Model calls allowed (default {DEFAULT_STEPS}, max {MAX_STEPS})"},
             max_cost={"type": "number", "description": f"USD allowed (default {DEFAULT_COST}, max {MAX_COST})"},
         ),
