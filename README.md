@@ -12,7 +12,7 @@ measured honestly along the way.
 > Every number below is generated from saved result files by `python -m tern.bench.report`.
 
 - ~3,000 lines of Python for the agent (plus ~1,200 for the benchmark harness), two runtime
-  dependencies (`httpx`, `rich`), 125 offline tests
+  dependencies (`httpx`, `rich`), 126 offline tests
 - Any OpenAI-compatible API; measured with `deepseek/deepseek-v4.1-flash-1214` on OpenRouter
 - Hard spend limits in code: per run, per sub-agent, and a lifetime total
 
