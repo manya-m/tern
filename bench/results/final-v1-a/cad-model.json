@@ -1,0 +1,20 @@
+{
+  "task": "cad-model",
+  "split": "final",
+  "wall_sec": 8260.1,
+  "harbor_exit": 0,
+  "passed": true,
+  "reward": 1.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.41622708599999936,
+  "prompt_tokens": 39860202,
+  "cached_tokens": 39002624,
+  "completion_tokens": 978016,
+  "calls": 614,
+  "turns": 598,
+  "agent_sec": 8239.19567483291,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/cad-model/cad-model__Ygjrosi"
+}

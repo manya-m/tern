@@ -1,0 +1,20 @@
+{
+  "task": "layout-config-recreation2",
+  "split": "final",
+  "wall_sec": 9243.4,
+  "harbor_exit": 0,
+  "passed": true,
+  "reward": 1.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.22726563899999996,
+  "prompt_tokens": 35697789,
+  "cached_tokens": 34840576,
+  "completion_tokens": 369046,
+  "calls": 539,
+  "turns": 533,
+  "agent_sec": 9216.457705417182,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/layout-config-recreation2/layout-config-recreation2__Z4keZpF"
+}

@@ -267,3 +267,11 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   /Users/... paths. README draft with results spliced in by `tern.bench.report` (new: RLM eval
   table, 6B rounds table, README marker splicing; +3 tests). v1 numbers pending.
 - 2026-12-31 User decided against a second final run: Phase 8 reports final-v1-a only (one run of 30), next to final-v0. A watcher stops final-v1-b the moment it starts.
+- 2026-12-31 **Phase 8 done.** final-v1-a: **3/30 (10%), $5.5967, $0.187/task**, cache 97%, 28.6 h
+  vs final-v0 6/30, $4.50. Both passed 2 tasks; v0-only 4, v1-only 1 (cad-model). One cad-model
+  trial lost to a drained-battery hibernation, rerun on v1 (record in final-v1-infra-failures).
+  Review gate in the final run: approved 12 (3 passed), found problems 17 (0 passed), not reached
+  1. The model made 0 task and 0 rlm_query calls. final-v1-b was not run (user decision); its one
+  trial was stopped before any model call, folders removed.
+- Phase 9 drafts (local, not published): README updated from generated results (headline, final
+  table, review-gate table, lessons rewritten to match); bench/WRITEUP.md write-up + 3 resume bullets.

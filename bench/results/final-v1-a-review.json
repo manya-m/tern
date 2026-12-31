@@ -1,0 +1,212 @@
+[
+ {
+  "task": "atrx-vep-crispr",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "batched-eval-parity",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "biped-contact-dynamics",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "bun-sourcemap-leak",
+  "passed": false,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "cad-model",
+  "passed": true,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "coq-block-bound",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "data-anonymization",
+  "passed": false,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "embedding-drift-monitor",
+  "passed": true,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "foodstuff-beta-activity",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "freecad-impeller",
+  "passed": false,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "freecad-spring-clip",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "glycan-ms2-elucidation",
+  "passed": false,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "gsea-proteomics",
+  "passed": false,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "heat-pump-warranty",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "hof-topology-interpenetration",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "interleaved-vigenere",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "kv-live-surgery",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "lake-temp-glm",
+  "passed": false,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "layout-config-recreation2",
+  "passed": true,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "mvcc-lsm-compaction",
+  "passed": false,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "ontology-kg-querying",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "photonic-waveguide-routing",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "pretrain-shard-corruption",
+  "passed": false,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "protein-autointerp-disulfide",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "retro-console-soc",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "satb-audio-transcription",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "session-window-debug",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "sglang-qwen-burst",
+  "passed": false,
+  "review": "not reached",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "shadow-relay",
+  "passed": false,
+  "review": "found problems",
+  "task_calls": 0,
+  "rlm_calls": 0
+ },
+ {
+  "task": "sound-change-cascade",
+  "passed": false,
+  "review": "approved",
+  "task_calls": 0,
+  "rlm_calls": 0
+ }
+]

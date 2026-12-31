@@ -1,0 +1,20 @@
+{
+  "task": "shadow-relay",
+  "split": "final",
+  "wall_sec": 7283.7,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.47415731100000014,
+  "prompt_tokens": 19879805,
+  "cached_tokens": 18868224,
+  "completion_tokens": 1233288,
+  "calls": 311,
+  "turns": 249,
+  "agent_sec": 7254.2708262079395,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/shadow-relay/shadow-relay__NGLFaHh"
+}

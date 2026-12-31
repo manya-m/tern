@@ -1,0 +1,20 @@
+{
+  "task": "hof-topology-interpenetration",
+  "split": "final",
+  "wall_sec": 1886.9,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.136162953,
+  "prompt_tokens": 9960111,
+  "cached_tokens": 9514752,
+  "completion_tokens": 294963,
+  "calls": 142,
+  "turns": 115,
+  "agent_sec": 1869.7014657920226,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/hof-topology-interpenetration/hof-topology-interpenetration__6jhw4Cp"
+}

@@ -1,0 +1,20 @@
+{
+  "task": "ontology-kg-querying",
+  "split": "final",
+  "wall_sec": 2370.0,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.170870868,
+  "prompt_tokens": 11054516,
+  "cached_tokens": 10579712,
+  "completion_tokens": 397970,
+  "calls": 176,
+  "turns": 112,
+  "agent_sec": 2329.6362338750623,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/ontology-kg-querying/ontology-kg-querying__fp2Bbvi"
+}

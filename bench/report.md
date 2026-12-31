@@ -3,41 +3,42 @@
 | run | tasks | passed | pass rate | total cost | cost / task | cache hit | wall time |
 |---|---|---|---|---|---|---|---|
 | final-v0 | 30 | 6 | 20.0% | $4.50 | $0.150 | 97% | 23.1 h |
+| final-v1-a | 30 | 3 | 10.0% | $5.60 | $0.187 | 97% | 28.6 h |
 
 ### Per task
 
-| task | final-v0 |
-|---|---|
-| atrx-vep-crispr | ✅ $0.433 |
-| batched-eval-parity | ❌ $0.089 |
-| biped-contact-dynamics | ❌ $0.085 |
-| bun-sourcemap-leak | ❌ $0.024 |
-| cad-model | ❌ $0.158 |
-| coq-block-bound | ❌ $0.029 |
-| data-anonymization | ❌ $0.125 |
-| embedding-drift-monitor | ✅ $0.034 |
-| foodstuff-beta-activity | ❌ $0.085 |
-| freecad-impeller | ❌ $0.056 |
-| freecad-spring-clip | ❌ $0.093 |
-| glycan-ms2-elucidation | ❌ $0.206 |
-| gsea-proteomics | ❌ $0.076 |
-| heat-pump-warranty | ❌ $0.052 |
-| hof-topology-interpenetration | ❌ $0.070 |
-| interleaved-vigenere | ❌ $0.045 |
-| kv-live-surgery | ❌ $0.487 |
-| lake-temp-glm | ❌ $0.144 |
-| layout-config-recreation2 | ✅ $0.361 |
-| mvcc-lsm-compaction | ✅ $0.006 |
-| ontology-kg-querying | ❌ $0.094 |
-| photonic-waveguide-routing | ❌ $0.033 |
-| pretrain-shard-corruption | ❌ $0.138 |
-| protein-autointerp-disulfide | ✅ $0.166 |
-| retro-console-soc | ❌ $0.235 |
-| satb-audio-transcription | ✅ $0.315 |
-| session-window-debug | ❌ $0.020 |
-| sglang-qwen-burst | ❌ $0.485 |
-| shadow-relay | ❌ $0.208 |
-| sound-change-cascade | ❌ $0.149 |
+| task | final-v0 | final-v1-a |
+|---|---|---|
+| atrx-vep-crispr | ✅ $0.433 | ❌ $0.256 |
+| batched-eval-parity | ❌ $0.089 | ❌ $0.105 |
+| biped-contact-dynamics | ❌ $0.085 | ❌ $0.062 |
+| bun-sourcemap-leak | ❌ $0.024 | ❌ $0.019 |
+| cad-model | ❌ $0.158 | ✅ $0.416 |
+| coq-block-bound | ❌ $0.029 | ❌ $0.044 |
+| data-anonymization | ❌ $0.125 | ❌ $0.126 |
+| embedding-drift-monitor | ✅ $0.034 | ✅ $0.063 |
+| foodstuff-beta-activity | ❌ $0.085 | ❌ $0.061 |
+| freecad-impeller | ❌ $0.056 | ❌ $0.077 |
+| freecad-spring-clip | ❌ $0.093 | ❌ $0.306 |
+| glycan-ms2-elucidation | ❌ $0.206 | ❌ $0.167 |
+| gsea-proteomics | ❌ $0.076 | ❌ $0.107 |
+| heat-pump-warranty | ❌ $0.052 | ❌ $0.072 |
+| hof-topology-interpenetration | ❌ $0.070 | ❌ $0.136 |
+| interleaved-vigenere | ❌ $0.045 | ❌ $0.039 |
+| kv-live-surgery | ❌ $0.487 | ❌ $0.404 |
+| lake-temp-glm | ❌ $0.144 | ❌ $0.202 |
+| layout-config-recreation2 | ✅ $0.361 | ✅ $0.227 |
+| mvcc-lsm-compaction | ✅ $0.006 | ❌ $0.006 |
+| ontology-kg-querying | ❌ $0.094 | ❌ $0.171 |
+| photonic-waveguide-routing | ❌ $0.033 | ❌ $0.041 |
+| pretrain-shard-corruption | ❌ $0.138 | ❌ $0.211 |
+| protein-autointerp-disulfide | ✅ $0.166 | ❌ $0.055 |
+| retro-console-soc | ❌ $0.235 | ❌ $0.498 |
+| satb-audio-transcription | ✅ $0.315 | ❌ $0.271 |
+| session-window-debug | ❌ $0.020 | ❌ $0.161 |
+| sglang-qwen-burst | ❌ $0.485 | ❌ $0.485 |
+| shadow-relay | ❌ $0.208 | ❌ $0.474 |
+| sound-change-cascade | ❌ $0.149 | ❌ $0.333 |
 
 ## Ablations (practice tasks, not the final-test set)
 
@@ -46,6 +47,16 @@
 | no sub-agents/RLM/review (reference) | 10 | 0 | $3.21 | $0.321 |
 | + sub-agents, RLM, 30-step review gate | 5 | 0 | $1.55 | $0.309 |
 | + sub-agents, RLM, 80-step review gate (v1 default) | 10 | 2 | $2.66 | $0.266 |
+
+### Review gate in final-v1-a
+
+| reviewer verdict | trials | passed the hidden tests |
+|---|---|---|
+| approved | 12 | 3 |
+| found problems | 17 | 0 |
+| not reached | 1 | 0 |
+
+Sub-agent (`task`) calls the model chose to make: 0; `rlm_query` calls: 0.
 
 ## RLM vs truncation on a huge output
 

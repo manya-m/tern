@@ -1,0 +1,20 @@
+{
+  "task": "session-window-debug",
+  "split": "final",
+  "wall_sec": 2611.1,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.16147877400000007,
+  "prompt_tokens": 5278814,
+  "cached_tokens": 5122816,
+  "completion_tokens": 473649,
+  "calls": 153,
+  "turns": 83,
+  "agent_sec": 2579.4331429591402,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/session-window-debug/session-window-debug__srAZD7n"
+}

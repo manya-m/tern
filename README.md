@@ -6,8 +6,10 @@ Model tool, and has an independent reviewer check its work before it says "done"
 solve as many [Terminal-Bench](https://www.tbench.ai) tasks as possible at the lowest cost, and
 measured honestly along the way.
 
-> **DRAFT.** The v1 final-test numbers are still being measured. Every number below is generated
-> from saved result files by `python -m tern.bench.report`; none is typed in by hand.
+> **Headline (self-reported, 30-task subset of Terminal-Bench 4.1, one run each):** the simple
+> v0 agent passed **6/30 for $4.50**; v1, with a reviewer sub-agent, sub-agents and RLM, passed
+> **3/30 for $5.60**. The extra machinery helped on practice tasks and did not carry over.
+> Every number below is generated from saved result files by `python -m tern.bench.report`.
 
 - ~3,000 lines of Python for the agent (plus ~1,200 for the benchmark harness), two runtime
   dependencies (`httpx`, `rich`), 125 offline tests
@@ -65,41 +67,42 @@ flowchart LR
 | run | tasks | passed | pass rate | total cost | cost / task | cache hit | wall time |
 |---|---|---|---|---|---|---|---|
 | final-v0 | 30 | 6 | 20.0% | $4.50 | $0.150 | 97% | 23.1 h |
+| final-v1-a | 30 | 3 | 10.0% | $5.60 | $0.187 | 97% | 28.6 h |
 
 #### Per task
 
-| task | final-v0 |
-|---|---|
-| atrx-vep-crispr | ✅ $0.433 |
-| batched-eval-parity | ❌ $0.089 |
-| biped-contact-dynamics | ❌ $0.085 |
-| bun-sourcemap-leak | ❌ $0.024 |
-| cad-model | ❌ $0.158 |
-| coq-block-bound | ❌ $0.029 |
-| data-anonymization | ❌ $0.125 |
-| embedding-drift-monitor | ✅ $0.034 |
-| foodstuff-beta-activity | ❌ $0.085 |
-| freecad-impeller | ❌ $0.056 |
-| freecad-spring-clip | ❌ $0.093 |
-| glycan-ms2-elucidation | ❌ $0.206 |
-| gsea-proteomics | ❌ $0.076 |
-| heat-pump-warranty | ❌ $0.052 |
-| hof-topology-interpenetration | ❌ $0.070 |
-| interleaved-vigenere | ❌ $0.045 |
-| kv-live-surgery | ❌ $0.487 |
-| lake-temp-glm | ❌ $0.144 |
-| layout-config-recreation2 | ✅ $0.361 |
-| mvcc-lsm-compaction | ✅ $0.006 |
-| ontology-kg-querying | ❌ $0.094 |
-| photonic-waveguide-routing | ❌ $0.033 |
-| pretrain-shard-corruption | ❌ $0.138 |
-| protein-autointerp-disulfide | ✅ $0.166 |
-| retro-console-soc | ❌ $0.235 |
-| satb-audio-transcription | ✅ $0.315 |
-| session-window-debug | ❌ $0.020 |
-| sglang-qwen-burst | ❌ $0.485 |
-| shadow-relay | ❌ $0.208 |
-| sound-change-cascade | ❌ $0.149 |
+| task | final-v0 | final-v1-a |
+|---|---|---|
+| atrx-vep-crispr | ✅ $0.433 | ❌ $0.256 |
+| batched-eval-parity | ❌ $0.089 | ❌ $0.105 |
+| biped-contact-dynamics | ❌ $0.085 | ❌ $0.062 |
+| bun-sourcemap-leak | ❌ $0.024 | ❌ $0.019 |
+| cad-model | ❌ $0.158 | ✅ $0.416 |
+| coq-block-bound | ❌ $0.029 | ❌ $0.044 |
+| data-anonymization | ❌ $0.125 | ❌ $0.126 |
+| embedding-drift-monitor | ✅ $0.034 | ✅ $0.063 |
+| foodstuff-beta-activity | ❌ $0.085 | ❌ $0.061 |
+| freecad-impeller | ❌ $0.056 | ❌ $0.077 |
+| freecad-spring-clip | ❌ $0.093 | ❌ $0.306 |
+| glycan-ms2-elucidation | ❌ $0.206 | ❌ $0.167 |
+| gsea-proteomics | ❌ $0.076 | ❌ $0.107 |
+| heat-pump-warranty | ❌ $0.052 | ❌ $0.072 |
+| hof-topology-interpenetration | ❌ $0.070 | ❌ $0.136 |
+| interleaved-vigenere | ❌ $0.045 | ❌ $0.039 |
+| kv-live-surgery | ❌ $0.487 | ❌ $0.404 |
+| lake-temp-glm | ❌ $0.144 | ❌ $0.202 |
+| layout-config-recreation2 | ✅ $0.361 | ✅ $0.227 |
+| mvcc-lsm-compaction | ✅ $0.006 | ❌ $0.006 |
+| ontology-kg-querying | ❌ $0.094 | ❌ $0.171 |
+| photonic-waveguide-routing | ❌ $0.033 | ❌ $0.041 |
+| pretrain-shard-corruption | ❌ $0.138 | ❌ $0.211 |
+| protein-autointerp-disulfide | ✅ $0.166 | ❌ $0.055 |
+| retro-console-soc | ❌ $0.235 | ❌ $0.498 |
+| satb-audio-transcription | ✅ $0.315 | ❌ $0.271 |
+| session-window-debug | ❌ $0.020 | ❌ $0.161 |
+| sglang-qwen-burst | ❌ $0.485 | ❌ $0.485 |
+| shadow-relay | ❌ $0.208 | ❌ $0.474 |
+| sound-change-cascade | ❌ $0.149 | ❌ $0.333 |
 
 ### Ablations (practice tasks, not the final-test set)
 
@@ -108,6 +111,16 @@ flowchart LR
 | no sub-agents/RLM/review (reference) | 10 | 0 | $3.21 | $0.321 |
 | + sub-agents, RLM, 30-step review gate | 5 | 0 | $1.55 | $0.309 |
 | + sub-agents, RLM, 80-step review gate (v1 default) | 10 | 2 | $2.66 | $0.266 |
+
+#### Review gate in final-v1-a
+
+| reviewer verdict | trials | passed the hidden tests |
+|---|---|---|
+| approved | 12 | 3 |
+| found problems | 17 | 0 |
+| not reached | 1 | 0 |
+
+Sub-agent (`task`) calls the model chose to make: 0; `rlm_query` calls: 0.
 
 ### RLM vs truncation on a huge output
 
@@ -128,10 +141,16 @@ Questions about one 5.2M-character log; truncation keeps the first 2.0M characte
 
 ## What I learned
 
-- **An independent reviewer helped; letting the model choose sub-agents did not.** With
-  sub-agents and RLM merely *offered*, the model almost never called them. Running a reviewer
-  sub-agent automatically at the first "done" is what moved the practice score. It only helped
-  once it had enough room (80 steps, not 30) to actually run checks.
+- **A practice gain did not survive the final test.** On 5 practice tasks run twice, an
+  automatic reviewer sub-agent at the first "done" went from 0/10 to 2/10 and was cheaper, so it
+  became the v1 default. On the 30 final tasks v1 scored 3/30 against v0's 6/30. Five practice
+  tasks were too few to choose a default on; a two-pass difference there was noise.
+- **The reviewer's approval is a signal; its findings were not acted on.** In the final run,
+  3 of the 12 runs it approved passed, and none of the 17 runs where it found problems did:
+  the main agent did not manage to fix what the reviewer reported.
+- **Offered tools are not used tools.** In 30 final tasks the model never chose to call a
+  sub-agent or `rlm_query` on its own. RLM itself works well when used (5/5 vs 1/5 for
+  truncation on a 5.2M-character log, at 2% of the cost), but the model has to reach for it.
 - **Self-improvement found real bugs but no wins.** In each round tern read its own failed
   runs in a sealed, offline container and proposed one change to its own code. Both changes
   fixed genuine, general bugs (an empty reply counted as "done"; images removed before the model
@@ -142,8 +161,9 @@ Questions about one 5.2M-character log; truncation keeps the first 2.0M characte
 
 ## Limitations
 
-- **Small samples.** 30 final-test tasks; practice comparisons use 5 tasks × 2 runs. A
-  difference of one or two passes is within run-to-run noise.
+- **Small samples.** 30 final-test tasks, one run per version; practice comparisons use 5 tasks
+  × 2 runs. A difference of a few passes is within run-to-run noise: v0 and v1 each passed
+  tasks the other failed.
 - **Self-reported** on a subset of Terminal-Bench 4.1 with my own runner; not an official
   leaderboard submission.
 - One model and provider. Results with other models will differ.

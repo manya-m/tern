@@ -103,6 +103,35 @@ def rlm_table(path: Path) -> str:
     return "\n".join(lines)
 
 
+def review_breakdown(name: str) -> str:
+    """How the review gate went in each trial of a run, saved to bench/results/<name>-review.json.
+
+    Reads the trial logs under jobs/ (not committed), so the saved file is what later reports cite."""
+    saved = RESULTS / f"{name}-review.json"
+    if not saved.exists():
+        rows = []
+        for r in load(name):
+            d = Path(r["trial_dir"]) / "agent"
+            s = json.loads((d / "tern-summary.json").read_text())
+            calls = [x["function"]["name"] for m in json.loads((d / "transcript.json").read_text())
+                     if m["role"] == "assistant" for x in (m.get("tool_calls") or [])]
+            note = (s.get("review_note") or "").upper()
+            review = ("not reached" if not s.get("review_outcome") else
+                      "found problems" if note and "NO PROBLEMS" not in note else "approved")
+            rows.append({"task": r["task"], "passed": bool(r["passed"]), "review": review,
+                         "task_calls": calls.count("task"), "rlm_calls": calls.count("rlm_query")})
+        saved.write_text(json.dumps(rows, indent=1) + "\n")
+    rows = json.loads(saved.read_text())
+    lines = ["| reviewer verdict | trials | passed the hidden tests |", "|---|---|---|"]
+    for kind in ("approved", "found problems", "not reached"):
+        k = [r for r in rows if r["review"] == kind]
+        if k:
+            lines.append(f"| {kind} | {len(k)} | {sum(r['passed'] for r in k)} |")
+    lines += ["", f"Sub-agent (`task`) calls the model chose to make: {sum(r['task_calls'] for r in rows)}; "
+              f"`rlm_query` calls: {sum(r['rlm_calls'] for r in rows)}."]
+    return "\n".join(lines)
+
+
 def splice_readme(readme: Path, report: str) -> bool:
     """Replace the text between the report markers in the README, if they are there."""
     start, end = "<!-- report:start -->", "<!-- report:end -->"
@@ -146,12 +175,15 @@ def main() -> int:
     p.add_argument("--ablation", action="append", default=[],
                    help="label:folder1,folder2 (practice comparisons); repeatable")
     p.add_argument("--selfimprove", action="store_true", help="add the Phase 6B rounds table")
+    p.add_argument("--review", help="run whose review-gate outcomes to tabulate")
     args = p.parse_args()
     parts = [f"## Results ({LABEL})", "", results_table(args.runs), "", "### Per task", "",
              per_task_table(args.runs)]
     if args.ablation:
         groups = [(a.split(":", 1)[0], a.split(":", 1)[1].split(",")) for a in args.ablation]
         parts += ["", "## Ablations (practice tasks, not the final-test set)", "", ablation_table(groups)]
+    if args.review:
+        parts += ["", f"### Review gate in {args.review}", "", review_breakdown(args.review)]
     rlm = RESULTS / "rlm-vs-truncation.json"
     if rlm.exists():
         parts += ["", "## RLM vs truncation on a huge output", "", rlm_table(rlm)]

@@ -1,0 +1,20 @@
+{
+  "task": "mvcc-lsm-compaction",
+  "split": "final",
+  "wall_sec": 587.6,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.0063847470000000005,
+  "prompt_tokens": 126573,
+  "cached_tokens": 104448,
+  "completion_tokens": 15229,
+  "calls": 16,
+  "turns": 6,
+  "agent_sec": 226.80723391612992,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/mvcc-lsm-compaction/mvcc-lsm-compaction__647spGD"
+}

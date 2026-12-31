@@ -1,0 +1,20 @@
+{
+  "task": "gsea-proteomics",
+  "split": "final",
+  "wall_sec": 2125.0,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.10659391500000001,
+  "prompt_tokens": 9194821,
+  "cached_tokens": 9000960,
+  "completion_tokens": 261843,
+  "calls": 170,
+  "turns": 111,
+  "agent_sec": 2106.9929608749226,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/gsea-proteomics/gsea-proteomics__fDkvcXA"
+}

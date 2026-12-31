@@ -1,0 +1,20 @@
+{
+  "task": "photonic-waveguide-routing",
+  "split": "final",
+  "wall_sec": 844.0,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.040820316,
+  "prompt_tokens": 295288,
+  "cached_tokens": 268544,
+  "completion_tokens": 128039,
+  "calls": 22,
+  "turns": 18,
+  "agent_sec": 815.4970280830748,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-v1-a/photonic-waveguide-routing/photonic-waveguide-routing__vtaNatj"
+}
