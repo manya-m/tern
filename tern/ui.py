@@ -1,13 +1,19 @@
-"""Interactive terminal display: streamed markdown, coloured diffs, usage footer."""
+"""Interactive terminal display: welcome box, spinner, streamed markdown, readable tool calls,
+coloured diffs and a usage footer."""
 
 from __future__ import annotations
 
 import difflib
+import time
+from pathlib import Path
 from typing import Any
 
+from rich import box
 from rich.console import Console, Group
 from rich.live import Live
 from rich.markdown import Markdown
+from rich.panel import Panel
+from rich.spinner import Spinner
 from rich.text import Text
 
 from .agent import Events
@@ -16,40 +22,51 @@ from .budget import Usage
 from .llm import Completion, ToolCall
 
 MAX_DIFF_LINES = 60
+BAR = "  │ "  # gutter for the details under a tool call
+KIND_COLOUR = {"bash": "cyan", "read_file": "blue", "write_file": "green", "edit_file": "green",
+               "view_image": "magenta", "task": "magenta", "rlm_query": "magenta"}
 
 
 def diff_lines(old: str, new: str, path: str) -> list[str]:
-    diff = difflib.unified_diff(old.splitlines(), new.splitlines(), f"a/{path}", f"b/{path}", lineterm="", n=2)
-    return list(diff)
+    p = path.lstrip("/")
+    return list(difflib.unified_diff(old.splitlines(), new.splitlines(), f"a/{p}", f"b/{p}", lineterm="", n=2))
 
 
 def render_diff(lines: list[str]) -> Text:
+    """The diff under an edit, in a gutter; file headers are left out (the headline names the file)."""
     out = Text()
-    shown = lines[:MAX_DIFF_LINES]
+    body = [line for line in lines if not line.startswith(("+++", "---"))]
+    shown = body[:MAX_DIFF_LINES]
     for line in shown:
-        if line.startswith(("+++", "---")):
-            style = "bold"
-        elif line.startswith("@@"):
-            style = "cyan"
-        elif line.startswith("+"):
-            style = "green"
-        elif line.startswith("-"):
-            style = "red"
-        else:
-            style = "dim"
+        style = "cyan dim" if line.startswith("@@") else "green" if line.startswith("+") \
+            else "red" if line.startswith("-") else "dim"
+        out.append(BAR, style="dim")
         out.append(line + "\n", style=style)
-    if len(lines) > len(shown):
-        out.append(f"… {len(lines) - len(shown)} more diff lines\n", style="dim")
+    if len(body) > len(shown):
+        out.append(f"{BAR}… {len(body) - len(shown)} more diff lines\n", style="dim")
     return out
 
 
-def footer(u: Usage, turn: Usage | None = None) -> Text:
-    t = Text(style="dim")
+def footer(u: Usage, turn: Usage | None = None, seconds: float | None = None) -> Text:
+    t = Text("── ", style="dim")
     if turn is not None:
-        t.append(f"this turn ${turn.cost:.4f} · ")
+        t.append(f"this turn ${turn.cost:.4f} · ", style="dim")
+    if seconds is not None:
+        t.append(f"{seconds:.0f}s · ", style="dim")
     t.append(f"session {u.prompt_tokens:,} in ({u.cache_hit_rate:.0%} cached) · "
-             f"{u.completion_tokens:,} out · ${u.cost:.4f}")
+             f"{u.completion_tokens:,} out · ${u.cost:.4f} ──", style="dim")
     return t
+
+
+def welcome(model: str, provider: str, cwd: str, extras: list[str]) -> Panel:
+    home = str(Path.home())
+    where = "~" + cwd[len(home):] if cwd.startswith(home) else cwd
+    lines = Text.assemble(("✦ tern", "bold cyan"), "  ", (model, "bold"), (f" via {provider or 'auto'}", "dim"))
+    lines.append(f"\n  {where}", style="dim")
+    if extras:
+        lines.append(f"\n  on: {' · '.join(extras)}", style="magenta")
+    lines.append("\n  /help for commands · Ctrl-C stops a turn", style="dim")
+    return Panel(lines, box=box.ROUNDED, border_style="cyan", expand=False, padding=(0, 1))
 
 
 def summarize(call: ToolCall, args: dict[str, Any] | None) -> str:
@@ -62,66 +79,83 @@ def summarize(call: ToolCall, args: dict[str, Any] | None) -> str:
     return ""
 
 
+def failed(result: str) -> bool:
+    return result.startswith(("Error:", "Not approved")) or "[exit code " in result[-200:]
+
+
+class _Thinking:
+    """A spinner with the seconds waited so far."""
+
+    def __init__(self) -> None:
+        self.start = time.monotonic()
+        self.spinner = Spinner("dots", style="cyan")
+
+    def __rich__(self) -> Spinner:
+        self.spinner.text = Text(f" thinking… {time.monotonic() - self.start:.0f}s", style="dim")
+        return self.spinner
+
+
 class RichEvents(Events):
     def __init__(self, console: Console | None = None) -> None:
         self.console = console or Console(highlight=False)
         self._text = ""
-        self._thinking = 0
         self._live: Live | None = None
+        self._thinking: _Thinking | None = None
 
-    # streamed assistant text, re-rendered as markdown as it grows
-    def _show(self) -> None:
-        parts = []
-        if self._thinking and not self._text:
-            parts.append(Text(f"thinking… ({self._thinking:,} chars)", style="dim italic"))
-        if self._text:
-            parts.append(Markdown(self._text))
+    def _render(self) -> Any:
+        return Markdown(self._text) if self._text else (self._thinking or Text(""))
+
+    def _start(self) -> None:
         if self._live is None:
-            self._live = Live(Group(*parts), console=self.console, refresh_per_second=12, transient=False)
+            self._live = Live(console=self.console, refresh_per_second=12, transient=False,
+                              get_renderable=self._render)
             self._live.start()
-        else:
-            self._live.update(Group(*parts))
 
     def _end_stream(self) -> None:
         if self._live is not None:
-            if not self._text:
-                self._live.update(Text(""))
+            self._thinking = None  # the spinner line disappears; streamed text stays
+            self._live.refresh()
             self._live.stop()
             self._live = None
-        self._text, self._thinking = "", 0
+        self._text = ""
+
+    def call_start(self) -> None:
+        self._end_stream()
+        if self.console.is_terminal:
+            self._thinking = _Thinking()
+            self._start()
 
     def text(self, chunk: str) -> None:
         self._text += chunk
-        self._show()
+        self._start()
 
     def reasoning(self, chunk: str) -> None:
-        self._thinking += len(chunk)
-        self._show()
+        pass  # the spinner already says it is thinking
 
     def tool_start(self, call: ToolCall, args: dict[str, Any] | None) -> None:
         self._end_stream()
-        if call.name == "bash" and args and "command" in args:
-            self.console.print(Text.assemble(("● ", "cyan"), (headline("bash", args), "bold")))
-            self.console.print(Text("    $ " + " ".join(str(args["command"]).split())[:300], style="dim"))
-            for warning in risks(str(args["command"])):
-                self.console.print(Text(f"    ⚠ {warning}", style="yellow"))
-            return
+        colour = KIND_COLOUR.get(call.name, "cyan")
         if args is None:
-            self.console.print(Text.assemble(("● ", "cyan"), (call.name, "bold"), " ", (summarize(call, args), "")))
-        else:
-            self.console.print(Text.assemble(("● ", "cyan"), (headline(call.name, args), "bold")))
-        if args and call.name == "edit_file" and "old_string" in args and "new_string" in args:
+            self.console.print(Text.assemble(("● ", colour), (call.name, "bold"), " ", summarize(call, args)))
+            return
+        self.console.print(Text.assemble(("● ", colour), (headline(call.name, args), "bold")))
+        if call.name == "bash" and "command" in args:
+            self.console.print(Text(BAR + "$ " + " ".join(str(args["command"]).split())[:300], style="dim"))
+            for warning in risks(str(args["command"])):
+                self.console.print(Text(f"  ⚠ {warning}", style="bold yellow"))
+        elif call.name == "edit_file" and "old_string" in args and "new_string" in args:
             self.console.print(render_diff(diff_lines(str(args["old_string"]), str(args["new_string"]),
-                                                      str(args.get("path", "")))))
-        elif args and call.name == "write_file" and "content" in args:
-            lines = ["+" + line for line in str(args["content"]).splitlines()]
-            self.console.print(render_diff([f"+++ b/{args.get('path', '')}", *lines]))
+                                                      str(args.get("path", "")))), end="")
+        elif call.name == "write_file" and "content" in args:
+            self.console.print(render_diff(["+" + line for line in str(args["content"]).splitlines()]), end="")
 
     def tool_end(self, call: ToolCall, result: str) -> None:
         lines = result.strip().splitlines() or [""]
-        style = "red" if result.startswith(("Error:", "Not approved")) or "[exit code " in result[-200:] else "dim"
         more = f"  (+{len(lines) - 1} lines)" if len(lines) > 1 else ""
-        self.console.print(Text(f"  ⎿ {lines[0][:160]}{more}", style=style))
+        if failed(result):
+            self.console.print(Text(f"  ✗ {lines[0][:160]}{more}", style="red"))
+        else:
+            self.console.print(Text(f"  ⎿ {lines[0][:160]}{more}", style="dim"))
 
     def turn_end(self, completion: Completion, total: Usage) -> None:
         self._end_stream()

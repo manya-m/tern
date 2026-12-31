@@ -74,6 +74,7 @@ class UndoResult:
 class Events:
     """Hooks for showing progress. The default does nothing."""
 
+    def call_start(self) -> None: ...  # a model call is about to be sent (the UI shows a spinner)
     def text(self, chunk: str) -> None: ...
     def reasoning(self, chunk: str) -> None: ...
     def tool_start(self, call: ToolCall, args: dict[str, Any] | None) -> None: ...
@@ -309,6 +310,7 @@ class Agent:
         return True
 
     async def _call_model(self, remaining: float | None) -> Completion:
+        self.events.call_start()
         coro = self.client.complete(self.messages, self._schemas,
                                     on_text=self.events.text, on_reasoning=self.events.reasoning)
         completion = await (asyncio.wait_for(coro, remaining) if remaining is not None else coro)

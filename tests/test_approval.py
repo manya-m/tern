@@ -48,7 +48,19 @@ def test_ui_shows_the_description_then_the_command_and_warnings():
     ev = RichEvents(console)
     ev.tool_start(ToolCall("c1", "bash", "{}"), {"command": "rm -rf build", "description": "Delete the old build"})
     out = console.file.getvalue()
-    assert out.splitlines()[:3] == ["● Delete the old build", "    $ rm -rf build", "    ⚠ deletes files"]
+    assert out.splitlines()[:3] == ["● Delete the old build", "  │ $ rm -rf build", "  ⚠ deletes files"]
+
+
+def test_failed_results_are_marked_and_the_footer_shows_time():
+    from tern.budget import Usage
+    from tern.ui import footer
+    console = _console()
+    ev = RichEvents(console)
+    ev.tool_end(ToolCall("c1", "bash", "{}"), "boom\n[exit code 1]")
+    ev.tool_end(ToolCall("c2", "bash", "{}"), "fine")
+    assert console.file.getvalue().splitlines() == ["  ✗ boom  (+1 lines)", "  ⎿ fine"]
+    t = footer(Usage(1000, 900, 50, 0.0123, 3), Usage(100, 90, 5, 0.001, 1), 12.4).plain
+    assert t.startswith("── this turn $0.0010 · 12s · session") and t.endswith("──")
 
 
 def test_always_covers_both_edit_tools_but_not_commands(monkeypatch):

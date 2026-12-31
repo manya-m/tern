@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import datetime
+import time
 from typing import Any
 
 from rich.console import Console
@@ -17,7 +18,7 @@ from .approval import question
 from .sessions import Session, list_sessions, load_session
 from .session import spend_log
 from .tools import Tool
-from .ui import footer
+from .ui import footer, welcome
 
 HELP = """[bold]Commands[/]
   /help             show this help
@@ -41,7 +42,7 @@ def make_approver(console: Console, auto: bool):
         kind = "edits" if tool.name in ("write_file", "edit_file") else tool.name  # "a" covers both edit tools
         if auto or kind in always:
             return True
-        prompt = f"  [yellow]{escape(question(tool.name))}[/] › "
+        prompt = f"  [bold yellow]?[/] [yellow]{escape(question(tool.name))}[/] [bold yellow]›[/] "
         answer = (await asyncio.to_thread(console.input, prompt)).strip().lower()
         if answer in ("a", "always"):
             always.add(kind)
@@ -157,6 +158,7 @@ class Repl:
 
     async def send(self, line: str) -> None:
         before = copy.copy(self.agent.usage)
+        started = time.monotonic()
         try:
             result = await self.agent.run(line)
             if result.status != "done":
@@ -167,16 +169,17 @@ class Repl:
                 task.uncancel()
             self.agent.close_open_tool_calls("interrupted by the user")
             self.console.print("[yellow]interrupted[/]")
-        self.console.print(footer(self.agent.usage, usage_delta(self.agent.usage, before)))
+        self.console.print(footer(self.agent.usage, usage_delta(self.agent.usage, before), time.monotonic() - started))
         self.session.save(self.agent.messages, self.agent.usage, self.agent.settings.model)
 
     async def loop(self) -> None:
         s = self.agent.settings
-        self.console.print(f"[bold]tern[/] · {escape(s.model)} via {escape(s.provider or 'auto')} · "
-                           f"{escape(self.agent.ctx.cwd)}\n[dim]/help for commands[/]")
+        extras = [name for on, name in ((s.subagents, "sub-agents"), (s.rlm, "RLM"), (s.review_gate, "reviewer"),
+                                        (s.auto_approve, "auto-approve")) if on]
+        self.console.print(welcome(s.model, s.provider, self.agent.ctx.cwd, extras))
         while self.running:
             try:
-                prompt = "\n[magenta]plan[/] [bold cyan]›[/] " if self.agent.plan_mode else "\n[bold cyan]›[/] "
+                prompt = "\n[bold magenta]plan ❯[/] " if self.agent.plan_mode else "\n[bold cyan]❯[/] "
                 line = (await asyncio.to_thread(self.console.input, prompt)).strip()
             except EOFError:
                 break
