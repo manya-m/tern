@@ -189,3 +189,11 @@ def test_battery_floor_applies_even_when_battery_is_allowed(monkeypatch):
     monkeypatch.delenv("TERN_ALLOW_BATTERY")
     out["text"] = batt.format(90)
     assert run.on_battery()                      # default: always wait for AC
+
+
+def test_public_hides_the_home_folder():
+    from pathlib import Path
+    from tern.bench.run import public
+    home = str(Path.home())
+    assert public(f"{home}/tern-si/r1 and {home}/tern") == "~/tern-si/r1 and ~/tern"
+    assert home not in public(f"error at {home}/x")

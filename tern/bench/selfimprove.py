@@ -31,7 +31,7 @@ from ..config import Settings
 from ..exec import DockerExec
 from ..session import build_agent
 from .guard import guarded
-from .run import RESULTS, ROOT, summarize
+from .run import RESULTS, ROOT, public, summarize
 
 IMAGE = "tern-selfimprove:1"
 DOCKERFILE = """FROM python:3.12-slim
@@ -145,6 +145,7 @@ def make_patch(work: Path) -> str:
 
 def log_event(event: dict) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    event = json.loads(public(json.dumps(event)))
     with (OUT / "log.jsonl").open("a") as f:
         f.write(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), **event}) + "\n")
 
@@ -188,7 +189,7 @@ async def propose(round_no: int, sources: list[str]) -> int:
     finally:
         await agent.client.aclose()
         sh("docker", "rm", "-f", container, check=False)
-    (rdir / "transcript.json").write_text(json.dumps(agent.transcript, indent=1))
+    (rdir / "transcript.json").write_text(public(json.dumps(agent.transcript, indent=1)))
     (rdir / "HYPOTHESIS.md").write_text(hypothesis or "(not written)\n")
     diff = make_patch(work)
     (rdir / "change.patch").write_text(diff)
@@ -218,7 +219,7 @@ def apply_and_test(round_no: int, patch: Path) -> str:
     sh("git", "add", "-A", cwd=wt)
     sh("git", "commit", "-qm", f"selfimprove round {round_no} (proposed by tern)", cwd=wt)
     tests = subprocess.run(["uv", "run", "--extra", "bench", "pytest", "-q"], cwd=wt, capture_output=True, text=True)
-    (patch.parent / "tests.txt").write_text(tests.stdout[-5000:] + tests.stderr[-2000:])
+    (patch.parent / "tests.txt").write_text(public(tests.stdout[-5000:] + tests.stderr[-2000:]))
     return "passed" if tests.returncode == 0 else "failed"
 
 

@@ -48,6 +48,11 @@ def account_credit() -> float | None:
 LOW_BATTERY_PCT = 20
 
 
+def public(text: str) -> str:
+    """Text that goes into committed result files: the home folder becomes `~`."""
+    return text.replace(str(Path.home()), "~")
+
+
 def battery_status(out: str) -> tuple[bool, int | None]:
     """(on battery, charge %) from `pmset -g batt` output."""
     m = re.search(r"(\d+)%", out)
@@ -199,7 +204,7 @@ def main() -> int:
         s = Settings.from_env()
         meta.write_text(json.dumps({"split": args.split, "dataset": splits["dataset"], "model": s.model,
                                     "provider": s.provider, "agent_kwargs": args.ak,
-                                    "agent_src": str(args.agent_src) if args.agent_src else None,
+                                    "agent_src": public(str(args.agent_src)) if args.agent_src else None,
                                     "started": time.strftime("%Y-%m-%dT%H:%M:%S")}, indent=2) + "\n")
 
     total_budget = Settings.from_env().total_budget
