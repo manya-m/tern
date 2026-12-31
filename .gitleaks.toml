@@ -2,7 +2,7 @@
 [extend]
 useDefault = true
 
-[[allowlists]]
+[allowlist]
 description = """GPG_KEY in the official python Docker image is the public fingerprint of the CPython \
 release managers' signing key (published on python.org). It appears in a self-improvement transcript \
 where tern ran `env` inside its sandbox. Not a secret."""
