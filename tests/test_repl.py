@@ -188,7 +188,7 @@ def test_undo_restores_files_and_conversation(api, settings, workdir):
 
 def test_compact_command(api, settings, workdir, monkeypatch):
     from tern import context
-    monkeypatch.setattr(context, "KEEP_RECENT_CHARS", 10)
+    monkeypatch.setattr(context, "KEEP_RECENT_CHARS_MANUAL", 10)
     api.queue(text_reply("one"), text_reply("two"), text_reply("SUMMARY: we said hi twice"))
 
     async def go():

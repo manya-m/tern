@@ -22,6 +22,7 @@ TRIM_HEAD = 4_000
 TRIM_TAIL = 4_000
 MAX_SAVED = 2_000_000  # characters of full output kept on disk
 KEEP_RECENT_CHARS = 60_000  # roughly 20k tokens of recent history kept verbatim
+KEEP_RECENT_CHARS_MANUAL = 8_000  # /compact: the user asked, so keep only the latest exchange or so
 
 SUMMARY_REQUEST = """Your context is nearly full, so the older part of this conversation is \
 about to be replaced by a summary that you write now. Do not call any tools. Write notes for \

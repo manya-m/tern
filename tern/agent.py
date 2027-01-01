@@ -259,7 +259,7 @@ class Agent:
 
     async def compact(self) -> bool:
         """Summarise old history now (the /compact command). Returns False if there was nothing to do."""
-        return await self._compact()
+        return await self._compact(context.KEEP_RECENT_CHARS_MANUAL)
 
     async def undo(self) -> UndoResult | None:
         """Restore files changed by the last turn's edit tools and drop that turn from the history."""
@@ -290,13 +290,14 @@ class Agent:
                     if "does not exist" in str(e):
                         cp.files[path] = None
 
-    async def _compact(self) -> bool:
+    async def _compact(self, keep_chars: int | None = None) -> bool:
         """Replace old history with a summary the model writes itself.
 
         The summary request is appended to the current history and sent with the
         same tools, so the whole prefix is a cache hit; tool calls are disabled.
         """
-        start = context.recent_start(self.messages, self._n_head, context.KEEP_RECENT_CHARS)
+        start = context.recent_start(self.messages, self._n_head,
+                                     context.KEEP_RECENT_CHARS if keep_chars is None else keep_chars)
         if start <= self._n_head or start >= len(self.messages):
             return False  # nothing old enough to summarise, or no recent turn to keep
         request = {"role": "user", "content": SUMMARY_REQUEST}

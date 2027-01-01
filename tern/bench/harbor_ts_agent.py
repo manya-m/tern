@@ -15,6 +15,7 @@ import json
 import os
 import secrets
 import signal
+import time
 from pathlib import Path
 from typing import Any
 
@@ -136,6 +137,8 @@ class TernTsAgent(BaseAgent):
                 await proc.wait()
         finally:
             if proc is not None and proc.returncode is None:  # Harbor cancelled us: let tern-ts save its files
+                with (logs / "tern-ts.out").open("a") as out:
+                    out.write(f"\n[adapter] run() cancelled at {time.strftime('%H:%M:%S')}; sending SIGTERM\n")
                 proc.send_signal(signal.SIGTERM)
                 try:
                     await asyncio.wait_for(proc.wait(), 15)
@@ -145,6 +148,8 @@ class TernTsAgent(BaseAgent):
             self._report(context)
             if proc is not None:
                 context.metadata["exit_code"] = proc.returncode
+                with (logs / "tern-ts.out").open("a") as out:
+                    out.write(f"\n[adapter] tern-ts exited with {proc.returncode} at {time.strftime('%H:%M:%S')}\n")
 
     def _report(self, context: AgentContext) -> None:
         path = self.logs_dir / "tern-summary.json"
