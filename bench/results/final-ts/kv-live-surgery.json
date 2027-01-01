@@ -1,0 +1,20 @@
+{
+  "task": "kv-live-surgery",
+  "split": "final",
+  "wall_sec": 5198.2,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.36654421199999987,
+  "prompt_tokens": 14734308,
+  "cached_tokens": 14347008,
+  "completion_tokens": 1053254,
+  "calls": 183,
+  "turns": 182,
+  "agent_sec": 5142.922,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/kv-live-surgery/kv-live-surgery__tUzKo2m"
+}

@@ -1,0 +1,20 @@
+{
+  "task": "pretrain-shard-corruption",
+  "split": "final",
+  "wall_sec": 3642.1,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "unknown",
+  "exception": null,
+  "cost_usd": 0.0,
+  "prompt_tokens": 0,
+  "cached_tokens": 0,
+  "completion_tokens": 0,
+  "calls": 0,
+  "turns": null,
+  "agent_sec": null,
+  "model": null,
+  "provider": null,
+  "trial_dir": "jobs/final-ts/pretrain-shard-corruption/pretrain-shard-corruption__mELqAk8"
+}

@@ -1,0 +1,20 @@
+{
+  "task": "photonic-waveguide-routing",
+  "split": "final",
+  "wall_sec": 366.8,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.025555413,
+  "prompt_tokens": 108175,
+  "cached_tokens": 91392,
+  "completion_tokens": 80532,
+  "calls": 10,
+  "turns": 10,
+  "agent_sec": 338.203,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/photonic-waveguide-routing/photonic-waveguide-routing__SK2iDQB"
+}

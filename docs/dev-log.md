@@ -299,3 +299,18 @@ Running log is `~/.tern/spend.jsonl`. `tern --spend` prints the total.
   software, stops programs, permissions/disks). The prompt spells out y/n/a, and "a" covers both
   edit tools. Headless output shows the description too. 127 offline tests + Docker test pass;
   live checks 19/19 (the model wrote a description for every bash call).
+- 2027-01-02 **tern-ts benchmarked: 6/30, $6.31** (self-reported, same 30 final tasks, model,
+  provider and $0.50 cap as the Python runs; Python tern: 6/30, $4.50). Harbor runs it through
+  `tern/bench/harbor_ts_agent.py` (`run.py --agent tern-ts`), a frozen copy of tern-ts at f6d5611.
+  Passed: atrx-vep-crispr, coq-block-bound, embedding-drift-monitor, hof-topology-interpenetration,
+  layout-config-recreation2, mvcc-lsm-compaction. Ten first attempts were re-run and archived in
+  bench/results/final-ts/first-attempt/: 8 lost to a network outage (getaddrinfo ENOTFOUND for 15
+  min each) and 2 where node exited silently mid-run (event loop ran dry with a model call pending;
+  fixed in tern-ts 01aef26, entry file swapped into the frozen copy from task 20 on). No re-run
+  passed. Two re-run trials (pretrain-shard-corruption, protein-autointerp-disulfide) were SIGKILLed
+  from outside with no Harbor timeout or error recorded; cause not found, counted as fails; the
+  adapter now logs whether Harbor cancelled it. Their spend is in the spend log but not in the
+  results total. Also: nicer terminal look in both versions (welcome box, spinner, gutters, ✗ for
+  failures, turn time); manual /compact keeps ~8k chars instead of 60k; tern-ts
+  scripts/full_check.sh (93/94 live on first run; the miss found the /compact issue).
+  Total spend $34.52 of $45.

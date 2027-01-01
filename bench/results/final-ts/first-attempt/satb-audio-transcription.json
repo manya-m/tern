@@ -1,0 +1,20 @@
+{
+  "task": "satb-audio-transcription",
+  "split": "final",
+  "wall_sec": 926.7,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "error",
+  "exception": null,
+  "cost_usd": 0,
+  "prompt_tokens": 0,
+  "cached_tokens": 0,
+  "completion_tokens": 0,
+  "calls": 0,
+  "turns": 0,
+  "agent_sec": 901.281,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/satb-audio-transcription/satb-audio-transcription__HoTdzCT"
+}

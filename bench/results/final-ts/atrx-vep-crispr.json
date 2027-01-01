@@ -1,0 +1,20 @@
+{
+  "task": "atrx-vep-crispr",
+  "split": "final",
+  "wall_sec": 3027.3,
+  "harbor_exit": 0,
+  "passed": true,
+  "reward": 1.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.20377944599999992,
+  "prompt_tokens": 9074810,
+  "cached_tokens": 8932864,
+  "completion_tokens": 599114,
+  "calls": 122,
+  "turns": 122,
+  "agent_sec": 2999.959,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/atrx-vep-crispr/atrx-vep-crispr__tHD9ahr"
+}

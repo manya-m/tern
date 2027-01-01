@@ -1,0 +1,20 @@
+{
+  "task": "pretrain-shard-corruption",
+  "split": "final",
+  "wall_sec": 4502.1,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "error",
+  "exception": null,
+  "cost_usd": 0.22360191300000007,
+  "prompt_tokens": 11648939,
+  "cached_tokens": 11496192,
+  "completion_tokens": 649672,
+  "calls": 148,
+  "turns": 148,
+  "agent_sec": 4460.682,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/pretrain-shard-corruption/pretrain-shard-corruption__uNrLjDP"
+}

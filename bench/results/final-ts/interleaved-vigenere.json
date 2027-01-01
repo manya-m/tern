@@ -1,0 +1,20 @@
+{
+  "task": "interleaved-vigenere",
+  "split": "final",
+  "wall_sec": 6933.4,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.46190382899999977,
+  "prompt_tokens": 24151379,
+  "cached_tokens": 23726336,
+  "completion_tokens": 1314787,
+  "calls": 357,
+  "turns": 356,
+  "agent_sec": 6673.621,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/interleaved-vigenere/interleaved-vigenere__4keWYte"
+}

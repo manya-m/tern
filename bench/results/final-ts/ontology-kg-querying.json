@@ -1,0 +1,20 @@
+{
+  "task": "ontology-kg-querying",
+  "split": "final",
+  "wall_sec": 1106.2,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.10683062099999999,
+  "prompt_tokens": 6802787,
+  "cached_tokens": 6417664,
+  "completion_tokens": 227733,
+  "calls": 86,
+  "turns": 85,
+  "agent_sec": 1063.271,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/ontology-kg-querying/ontology-kg-querying__pyMQapE"
+}

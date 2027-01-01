@@ -1,0 +1,20 @@
+{
+  "task": "biped-contact-dynamics",
+  "split": "final",
+  "wall_sec": 1394.3,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.08011321199999999,
+  "prompt_tokens": 413108,
+  "cached_tokens": 388608,
+  "completion_tokens": 258976,
+  "calls": 28,
+  "turns": 28,
+  "agent_sec": 1364.361,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/biped-contact-dynamics/biped-contact-dynamics__NLQcEdz"
+}

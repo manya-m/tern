@@ -1,0 +1,20 @@
+{
+  "task": "foodstuff-beta-activity",
+  "split": "final",
+  "wall_sec": 2749.2,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.18663320100000003,
+  "prompt_tokens": 1996563,
+  "cached_tokens": 1942784,
+  "completion_tokens": 598952,
+  "calls": 72,
+  "turns": 72,
+  "agent_sec": 2723.951,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/foodstuff-beta-activity/foodstuff-beta-activity__2rKwjtA"
+}

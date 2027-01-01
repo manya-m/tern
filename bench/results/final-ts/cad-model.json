@@ -1,0 +1,20 @@
+{
+  "task": "cad-model",
+  "split": "final",
+  "wall_sec": 9427.8,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "budget",
+  "exception": null,
+  "cost_usd": 0.4924091130000001,
+  "prompt_tokens": 49362767,
+  "cached_tokens": 48040192,
+  "completion_tokens": 1070519,
+  "calls": 720,
+  "turns": 718,
+  "agent_sec": 9397.703,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/cad-model/cad-model__8BUVn3D"
+}

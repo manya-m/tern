@@ -1,0 +1,20 @@
+{
+  "task": "heat-pump-warranty",
+  "split": "final",
+  "wall_sec": 2885.3,
+  "harbor_exit": 0,
+  "passed": false,
+  "reward": 0.0,
+  "status": "done",
+  "exception": null,
+  "cost_usd": 0.22046132100000004,
+  "prompt_tokens": 6579303,
+  "cached_tokens": 6456064,
+  "completion_tokens": 671781,
+  "calls": 103,
+  "turns": 103,
+  "agent_sec": 2850.366,
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "provider": "stepfun/fp8",
+  "trial_dir": "jobs/final-ts/heat-pump-warranty/heat-pump-warranty__MKY77go"
+}
