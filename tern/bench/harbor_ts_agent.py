@@ -143,6 +143,8 @@ class TernTsAgent(BaseAgent):
                     proc.kill()
             await bridge.stop()
             self._report(context)
+            if proc is not None:
+                context.metadata["exit_code"] = proc.returncode
 
     def _report(self, context: AgentContext) -> None:
         path = self.logs_dir / "tern-summary.json"
